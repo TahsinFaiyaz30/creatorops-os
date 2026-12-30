@@ -46,14 +46,17 @@ export default {
         text:     'var(--text)',
         muted:    'var(--muted)',
         bg:       'var(--bg)',
-        accent:   'rgb(var(--accent-rgb) / <alpha-value>)',
-        success:  'rgb(var(--success-rgb) / <alpha-value>)',
-        warning:  'rgb(var(--warning-rgb) / <alpha-value>)',
-        danger:   'rgb(var(--danger-rgb) / <alpha-value>)',
+        accent:    'rgb(var(--accent-rgb) / <alpha-value>)',
+        turquoise: 'rgb(var(--accent-rgb) / <alpha-value>)',
+        ochre:     'rgb(var(--ochre-rgb) / <alpha-value>)',
+        olive:     'rgb(var(--olive-rgb) / <alpha-value>)',
+        success:   'rgb(var(--success-rgb) / <alpha-value>)',
+        warning:   'rgb(var(--warning-rgb) / <alpha-value>)',
+        danger:    'rgb(var(--danger-rgb) / <alpha-value>)',
       },
       boxShadow: {
-        soft: '0 18px 60px rgba(0,0,0,0.25)',
-        glow: '0 0 24px rgba(255,255,255,0.18)',
+        soft: '0 8px 24px rgba(10,10,10,0.08)',
+        glow: '0 0 0 1px rgba(0,168,150,0.32)',
       },
       keyframes: {
         'slide-in-right': {

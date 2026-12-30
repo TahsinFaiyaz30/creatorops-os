@@ -7,11 +7,10 @@ import AppShell from '../../components/layout/AppShell';
 import VisibilitySelector from '../../components/publish/VisibilitySelector';
 
 /* Aceternity + design system. Presentation only — every handler below is untouched. */
-import { TextGenerateEffect } from '../../components/ui/text-generate-effect';
 import { FileUpload } from '../../components/ui/file-upload';
 import { MultiStepLoader } from '../../components/ui/multi-step-loader';
 import {
-  Surface, Section, Badge, Notice
+  Surface, Section, Badge, Button, Notice, PageHeader
 } from '../../components/ds';
 import { api } from '../../lib/api';
 import { getUser, getUserId } from '../../lib/auth';
@@ -274,6 +273,22 @@ export default function ComposePage() {
   useEffect(() => {
     setUser(getUser());
     load().catch(err => setMessage(err.message));
+
+    try {
+      const raw = window.sessionStorage.getItem('creatorops.composeDraft');
+      if (raw) {
+        const draft = JSON.parse(raw);
+        if (draft.baseCaption) setBaseCaption(draft.baseCaption);
+        if (Array.isArray(draft.captions) && draft.captions.length) setCaptions(draft.captions);
+        if (Array.isArray(draft.selectedTargetKeys) && draft.selectedTargetKeys.length) {
+          setSelectedIds(draft.selectedTargetKeys);
+        }
+        window.sessionStorage.removeItem('creatorops.composeDraft');
+        toast.success('Loaded draft from AI Writer.');
+      }
+    } catch (_error) {
+      /* ignore malformed draft */
+    }
   }, []);
 
   const activeAsset = mediaAssets[activeMediaIndex];
@@ -1204,25 +1219,15 @@ export default function ComposePage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        {/* ── Header — matches Dashboard / Campaigns ─────────────────────── */}
-        <header>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-            Create
-          </p>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-            Compose &amp; Publish
-          </h1>
-          <div className="max-w-3xl">
-            <TextGenerateEffect
-              words="Stage media, set covers and aspect ratios, tune captions per platform with AI, then deploy. Uploads only start when you publish or schedule."
-              className="font-normal"
-              duration={0.5}
-            />
-          </div>
-          <Notice tone="warning" className="mt-3 max-w-4xl">
-            Temporary publish media is removed from retry storage after {temporaryMediaRetentionLabel} once every platform in the post group is no longer queued, publishing, or paused. Storage hard-deletes temporary uploads and cloud media after {temporaryMediaHardDeleteLabel} from upload start even if work is still active, and retry becomes unavailable after deletion.
-          </Notice>
-        </header>
+        <PageHeader
+          title="Create Post"
+          actions={
+            <Button as={Link} href="/scripting?tab=captions" variant="secondary" size="sm">
+              <Sparkles className="h-3.5 w-3.5" />
+              AI Writer
+            </Button>
+          }
+        />
 
         {/*
           The four big metric tiles are gone. Compose is a working surface, and

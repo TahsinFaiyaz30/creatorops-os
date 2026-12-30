@@ -118,15 +118,8 @@ export default function EditProfilePage() {
   return (
     <AppShell>
       <div className="max-w-4xl mx-auto space-y-6">
-        <header className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-8 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-mint/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
-          <div className="relative z-10">
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-mint mb-2">Settings</p>
-            <h1 className="text-4xl font-extrabold text-[var(--text)] tracking-tight">Edit Profile</h1>
-            <p className="mt-3 text-sm text-[var(--muted)] max-w-2xl">
-              Customize how you appear to other creators and brands on the platform.
-            </p>
-          </div>
+        <header className="flex items-center justify-between gap-4 pb-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[26px]">Edit Profile</h1>
         </header>
 
         {message && (

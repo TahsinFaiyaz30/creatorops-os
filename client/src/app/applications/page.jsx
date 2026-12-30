@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import AppShell from '../../components/layout/AppShell';
+import { Badge, Button, EmptyState, Page, PageHeader, Surface } from '../../components/ds';
 import { api } from '../../lib/api';
 
 export default function ApplicationsPage() {
@@ -16,28 +18,46 @@ export default function ApplicationsPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
-        <header className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <p className="text-sm uppercase tracking-[0.18em] text-mint">Creator applications</p>
-          <h1 className="mt-2 text-3xl font-bold text-[var(--text)]">Applications</h1>
-        </header>
-        {message && <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-sm text-[var(--text)]">{message}</div>}
-        <section className="grid gap-3">
-          {applications.map(application => (
-            <article key={application._id} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h2 className="font-semibold text-[var(--text)]">{application.circularId?.title || 'Circular'}</h2>
-                  <p className="mt-1 text-sm text-[var(--muted)]">{application.creatorId?.name || 'Creator'} · {application.creatorId?.email}</p>
+      <Page>
+        <PageHeader
+          title="Applications"
+          actions={
+            <Button as={Link} href="/brand-circulars" variant="primary" size="md">
+              Opportunities
+            </Button>
+          }
+        />
+
+        {message ? (
+          <Surface pad="sm" className="text-sm text-[var(--text)]">{message}</Surface>
+        ) : null}
+
+        {applications.length === 0 ? (
+          <EmptyState title="No applications yet" />
+        ) : (
+          <Surface pad="none" className="divide-y divide-[var(--border)] overflow-hidden">
+            {applications.map(application => (
+              <div key={application._id} className="flex flex-wrap items-start justify-between gap-3 px-4 py-3.5">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-[var(--text)]">
+                    {application.circularId?.title || 'Opportunity'}
+                  </p>
+                  <p className="mt-0.5 text-xs text-[var(--muted)]">
+                    {application.creatorId?.name || 'Creator'}
+                    {application.creatorId?.email ? ` · ${application.creatorId.email}` : ''}
+                  </p>
+                  {application.message || application.reviewComment ? (
+                    <p className="mt-2 text-xs text-[var(--text-2)]">
+                      {application.message || application.reviewComment}
+                    </p>
+                  ) : null}
                 </div>
-                <span className="rounded-full bg-mint/10 px-2 py-1 text-xs text-mint">{application.status}</span>
+                <Badge tone="olive">{application.status}</Badge>
               </div>
-              <p className="mt-3 text-sm text-[var(--text)]">{application.message || application.reviewComment || 'No message.'}</p>
-            </article>
-          ))}
-          {applications.length === 0 && <p className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm text-[var(--muted)]">No applications yet.</p>}
-        </section>
-      </div>
+            ))}
+          </Surface>
+        )}
+      </Page>
     </AppShell>
   );
 }

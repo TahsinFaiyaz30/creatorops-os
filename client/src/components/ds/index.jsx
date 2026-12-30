@@ -87,47 +87,30 @@ export function Page({ className, children }) {
   );
 }
 
-export function PageHeader({ eyebrow, title, description, actions, className }) {
+export function PageHeader({ title, actions, className }) {
   const { item } = useStagger();
   return (
     <motion.header
       variants={item}
-      className={cn('flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between', className)}
+      className={cn('flex flex-wrap items-center justify-between gap-4 pb-1', className)}
     >
-      <div className="min-w-0">
-        {eyebrow ? (
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-            {eyebrow}
-          </p>
-        ) : null}
-        <h1 className="mt-1.5 text-balance text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-          {title}
-        </h1>
-        {description ? (
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--muted)]">
-            {description}
-          </p>
-        ) : null}
-      </div>
+      <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[26px]">
+        {title}
+      </h1>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </motion.header>
   );
 }
 
-export function Section({ title, description, actions, children, className }) {
+export function Section({ title, actions, children, className }) {
   const { item } = useStagger();
   return (
     <motion.section variants={item} className={cn('space-y-3', className)}>
       {(title || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            {title ? (
-              <h2 className="text-base font-semibold tracking-tight text-[var(--text)]">{title}</h2>
-            ) : null}
-            {description ? (
-              <p className="mt-0.5 text-xs text-[var(--muted)]">{description}</p>
-            ) : null}
-          </div>
+          {title ? (
+            <h2 className="text-sm font-semibold tracking-tight text-[var(--text)]">{title}</h2>
+          ) : null}
           {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
         </div>
       )}
@@ -195,7 +178,8 @@ export function Select({ className, children, ...rest }) {
 /* ── Badge ────────────────────────────────────────────────────────────────── */
 
 const TONES = {
-  neutral: 'border-[var(--border)] bg-[var(--surface2)] text-[var(--muted)]',
+  neutral: 'border-[var(--border)] bg-[var(--surface2)] text-[var(--text-2)]',
+  olive: 'border-[var(--olive-line)] bg-[var(--olive-soft)] text-[var(--olive-fg)]',
   accent: 'border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent)]',
   success: 'border-success/30 bg-success/10 text-success',
   warning: 'border-warning/30 bg-warning/10 text-warning',
@@ -264,41 +248,27 @@ export function StatGrid({ className, children }) {
 
 /** Canonical tint ramp — index into this so colours stay consistent per page. */
 export const GLARE_TINTS = [
-  'from-[#6344F5]/40',
-  'from-sky-500/40',
-  'from-amber-500/40',
-  'from-emerald-500/40',
-  'from-rose-500/40'
+  'from-[var(--surface)]',
+  'from-[var(--surface)]',
+  'from-[var(--surface)]',
+  'from-[var(--surface)]',
+  'from-[var(--surface)]'
 ];
 
-export function GlareStat({ label, value, icon: Icon, tint = GLARE_TINTS[0], hint }) {
-  const reduce = useReducedMotion();
+export function GlareStat({ label, value, icon: Icon, hint }) {
   return (
-    <motion.div
-      whileHover={reduce ? undefined : { y: -3 }}
-      transition={{ type: 'spring', stiffness: 400, damping: 26 }}
-    >
-      {/*
-        16/7, not 16/11. At five across the taller ratio made every tile ~200px
-        of mostly empty gradient with a label pinned to the top and a number to
-        the bottom — the metric read as an afterthought in its own card.
-      */}
-      <GlareCard
-        containerClassName="w-full [aspect-ratio:16/7]"
-        className={cn('flex flex-col justify-between bg-gradient-to-br p-5', tint, 'to-[var(--surface)]')}
-      >
-        <div className="flex items-start justify-between gap-2">
-          <span className="truncate text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--muted)]">
-            {label}
-          </span>
-          {Icon ? <Icon className="h-4 w-4 shrink-0 text-[var(--text)]/70" /> : null}
+    <Surface interactive pad="md" className="flex flex-col justify-between gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate text-xs font-medium text-[var(--text-2)]">{label}</span>
+        {Icon ? <Icon className="h-4 w-4 shrink-0 text-[var(--muted)]" /> : null}
+      </div>
+      <div>
+        <div className="text-2xl font-semibold tabular-nums tracking-tight text-[var(--text)] sm:text-3xl">
+          {value}
         </div>
-        <div>
-          <div className="text-4xl font-bold tabular-nums text-[var(--text)]">{value}</div>
-          {hint ? <p className="mt-0.5 truncate text-[11px] text-[var(--muted)]">{hint}</p> : null}
-        </div>
-      </GlareCard>
-    </motion.div>
+        {hint ? <p className="mt-1 truncate text-xs text-[var(--muted)]">{hint}</p> : null}
+      </div>
+    </Surface>
   );
 }
 
@@ -308,7 +278,7 @@ export function GlareStatGrid({ className, children }) {
     <motion.div
       variants={item}
       className={cn(
-        'grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5',
+        'grid grid-cols-1 gap-3 sm:grid-cols-3',
         className
       )}
     >

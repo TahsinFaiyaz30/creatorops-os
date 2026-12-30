@@ -95,22 +95,14 @@ export default function BrandProfilePage() {
     <AppShell>
       <Page>
         <PageHeader
-          eyebrow="Marketplace"
           title="Brand Profile"
-          description="The voice every AI-generated variant is written against — tone, audience, CTA style, banned words and the platforms you care about."
           actions={
-            <Button variant="primary" onClick={save} disabled={busy}>
+            <Button variant="primary" size="md" onClick={save} disabled={busy}>
               <Save className="h-3.5 w-3.5" />
-              {busy ? 'Saving…' : exists ? 'Save changes' : 'Create profile'}
+              {busy ? 'Saving…' : exists ? 'Save Changes' : 'Create Profile'}
             </Button>
           }
         />
-
-        {!exists ? (
-          <Notice tone="warning">
-            No brand profile exists yet. Filling this in gives the AI a consistent voice instead of a generic default.
-          </Notice>
-        ) : null}
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Section title="Identity">

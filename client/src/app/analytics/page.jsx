@@ -316,37 +316,19 @@ export default function AnalyticsPage() {
 
   return (
     <AppShell>
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <BackgroundBeams className="opacity-25 dark:opacity-50" />
-        <div className="absolute inset-0 bg-blueprint [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
-      </div>
-
       <Page>
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-            Measure
-          </p>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-            Post Details &amp; Analytics
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-1">
+          <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[26px]">
+            Insights
           </h1>
-          <div className="max-w-3xl">
-            <TextGenerateEffect
-              words="One post, every platform it landed on, side by side. Numbers come from official platform APIs on sync — nothing here is estimated, modelled or filled in."
-              className="font-normal"
-              duration={0.5}
-            />
-          </div>
         </div>
 
-        {summary?.unavailableMessage ? <Notice tone="warning">{summary.unavailableMessage}</Notice> : null}
+        {summary?.unavailableMessage ? <Notice tone="neutral">{summary.unavailableMessage}</Notice> : null}
 
-        {/* Workspace roll-up — totalPublishedPosts / totalMetricSnapshots were unused */}
         <GlareStatGrid>
-          <GlareStat label="Published posts"  value={summary?.totalPublishedPosts ?? 0}  icon={Rss}        tint={GLARE_TINTS[0]} />
-          <GlareStat label="Total views"      value={compact(summary?.totals?.views)}    icon={Eye}        tint={GLARE_TINTS[1]} />
-          <GlareStat label="Engagements"      value={compact(engagement)}                icon={TrendingUp} tint={GLARE_TINTS[2]} hint="Likes, reactions, comments, shares, saves" />
-          <GlareStat label="Metric snapshots" value={summary?.totalMetricSnapshots ?? 0} icon={BarChart3}  tint={GLARE_TINTS[3]} hint="Real API reads" />
-          <GlareStat label="Post groups"      value={groups?.length ?? 0}                icon={Layers}     tint={GLARE_TINTS[4]} />
+          <GlareStat label="Published Posts" value={summary?.totalPublishedPosts ?? 0} icon={Rss} hint={`${groups?.length ?? 0} groups`} />
+          <GlareStat label="Total Views" value={compact(summary?.totals?.views)} icon={Eye} />
+          <GlareStat label="Engagements" value={compact(engagement)} icon={TrendingUp} />
         </GlareStatGrid>
 
         <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">

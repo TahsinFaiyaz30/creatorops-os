@@ -65,30 +65,29 @@ const SPINNER_SIZE = {
  * can opt in or out of them without duplicating colour rules.
  */
 const SURFACES = {
-  primary: 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold',
+  primary: 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold hover:bg-[var(--accent-hover)]',
   secondary:
-    'border border-[var(--border)] bg-[var(--surface)]/60 text-[var(--text)] font-semibold backdrop-blur-md ' +
-    'hover:border-[var(--border-strong)] hover:bg-[var(--surface2)]/70',
+    'border border-[var(--border-strong)] bg-[#ffffff] text-[var(--text)] font-medium ' +
+    'hover:border-[var(--text)] hover:bg-[var(--surface2)]',
   ghost:
-    'text-[var(--muted)] font-semibold hover:bg-[var(--surface2)] hover:text-[var(--text)]',
+    'text-[var(--text-2)] font-medium hover:bg-[var(--surface2)] hover:text-[var(--text)]',
   danger:
-    'border border-danger/30 bg-danger/10 text-danger font-semibold backdrop-blur-md ' +
+    'border border-danger/30 bg-danger/10 text-danger font-medium ' +
     'hover:border-danger/50 hover:bg-danger/20',
   outline:
-    'border border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold backdrop-blur-md ' +
-    'hover:bg-[var(--accent)]/20'
+    'border border-[var(--olive-line)] bg-[var(--olive-soft)] text-[var(--olive-fg)] font-medium ' +
+    'hover:bg-[var(--ochre)]/20'
 };
 
-/* Resting glow, deepened on hover. Kept off `ghost` so toolbars stay quiet. */
 const GLOWS = {
-  primary: 'shadow-[0_2px_20px_-6px_var(--glow)] hover:shadow-[0_4px_30px_-6px_var(--glow)]',
-  secondary: 'hover:shadow-[0_2px_20px_-8px_var(--glow)]',
+  primary: '',
+  secondary: '',
   ghost: '',
-  danger: 'hover:shadow-[0_2px_20px_-8px_rgb(var(--danger-rgb)/0.35)]',
-  outline: 'hover:shadow-[0_2px_20px_-8px_var(--glow)]'
+  danger: '',
+  outline: ''
 };
 
-const SHEEN_VARIANTS = new Set(['primary']);
+const SHEEN_VARIANTS = new Set([]);
 
 export function AnimatedButton({
   as: Tag = 'button',
@@ -102,7 +101,8 @@ export function AnimatedButton({
   ...rest
 }) {
   const reduce = useReducedMotion();
-  const Comp = typeof Tag === 'string' ? MOTION_TAGS[Tag] ?? motion.button : Tag;
+  const isMotionComp = typeof Tag === 'string';
+  const Comp = isMotionComp ? MOTION_TAGS[Tag] ?? motion.button : Tag;
 
   const surface = SURFACES[variant] ?? SURFACES.secondary;
   const glow = GLOWS[variant] ?? '';
@@ -110,17 +110,17 @@ export function AnimatedButton({
   /* Opt in explicitly, or automatically for primary. */
   const showSheen = (shimmer ?? SHEEN_VARIANTS.has(variant)) && !reduce && !isInert;
 
-  const interaction = reduce || isInert
+  const interaction = !isMotionComp || reduce || isInert
     ? {}
     : {
         whileHover: { scale: 1.03 },
-        whileTap: { scale: 0.95 }
+        whileTap: { scale: 0.95 },
+        transition: { type: 'spring', stiffness: 400, damping: 22, mass: 0.6 }
       };
 
   return (
     <Comp
       {...interaction}
-      transition={{ type: 'spring', stiffness: 400, damping: 22, mass: 0.6 }}
       disabled={Tag === 'button' ? isInert : undefined}
       aria-busy={loading || undefined}
       data-loading={loading ? '' : undefined}

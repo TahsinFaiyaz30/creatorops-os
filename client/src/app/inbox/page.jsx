@@ -366,44 +366,24 @@ export default function InboxPage() {
 
   return (
     <AppShell>
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <BackgroundBeams className="opacity-25 dark:opacity-50" />
-        <div className="absolute inset-0 bg-blueprint [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
-      </div>
-
       <Page>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-              Measure
-            </p>
-            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-              Social Inbox
-            </h1>
-            <div className="max-w-3xl">
-              <TextGenerateEffect
-                words="Comments pulled from your published posts, answerable without leaving CreatorOps. Replies go out through the connected account and come back into the thread on the next sync."
-                className="font-normal"
-                duration={0.5}
-              />
-            </div>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-1">
+          <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[26px]">
+            Inbox
+          </h1>
           {activeId ? (
-            <Button variant="secondary" onClick={syncComments} disabled={busy} className="shrink-0">
+            <Button variant="primary" size="md" onClick={syncComments} disabled={busy} className="shrink-0">
               <RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} />
-              Sync comments
+              Sync Comments
             </Button>
           ) : null}
         </div>
 
-
         {stats ? (
           <GlareStatGrid>
-            <GlareStat label="Posts listening" value={stats.posts}    icon={MessagesSquare}  tint={GLARE_TINTS[0]} />
-            <GlareStat label="Known comments"  value={stats.known}    icon={InboxIcon}       tint={GLARE_TINTS[1]} hint="Across all posts" />
-            <GlareStat label="Threads here"    value={stats.threads}  icon={CornerDownRight} tint={GLARE_TINTS[2]} hint="On the open post" />
-            <GlareStat label="Awaiting reply"  value={stats.awaiting} icon={Send}            tint={GLARE_TINTS[3]} />
-            <GlareStat label="Answered"        value={stats.answered} icon={CheckCheck}      tint={GLARE_TINTS[4]} />
+            <GlareStat label="Active Posts" value={stats.posts} icon={MessagesSquare} hint={`${stats.known} comments`} />
+            <GlareStat label="Awaiting Reply" value={stats.awaiting} icon={Send} />
+            <GlareStat label="Answered" value={stats.answered} icon={CheckCheck} />
           </GlareStatGrid>
         ) : null}
 

@@ -1,50 +1,41 @@
 'use client';
 
-/**
- * ─────────────────────────────────────────────────────────────────────────────
- * ScriptChatPanel — rebuilt as a three-column writing room.
- *
- * Fixes two real problems, not just styling:
- *
- *  1. Campaign was a RAW ID TEXT BOX ("Optional campaignId for conversion").
- *     Nobody can type a Mongo ObjectId from memory, so convert-to-content was
- *     effectively unreachable. It's now a picker fed by GET /api/campaigns.
- *
- *  2. GET /api/scripts was never called by any client code — every past
- *     conversation was written to the database and then unreachable. It now
- *     backs a history rail, and GET /api/scripts/:id reopens a thread.
- *
- * Layout: history · chat · final script. The side rails are what fill the space
- * that used to sit empty beside a narrow chat column.
- * ─────────────────────────────────────────────────────────────────────────────
- */
-
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  Bot, Send, Sparkles, History, FileText, Clock, Wand2,
-  MessageSquarePlus, ArrowRightLeft, User as UserIcon, Film
+  Check,
+  Clock,
+  Copy,
+  FileText,
+  FolderPlus,
+  History,
+  Plus,
+  Send,
+  Sparkles,
+  X
 } from 'lucide-react';
 
-import { Surface, Badge, Button, Skeleton, EmptyState } from '../ds';
+import { Badge, Button, EmptyState, Skeleton, Surface } from '../ds';
 import { api } from '../../lib/api';
 import { platformOptions, formatPlatform } from '../../lib/platforms';
 import { useToastState } from '../ui/toast';
 
-const EASE = [0.16, 1, 0.3, 1];
-
 const SCRIPT_TYPES = [
-  'reel script', 'TikTok script', 'YouTube Shorts script', 'long-form YouTube outline',
-  'product promo script', 'UGC ad script', 'hook variations', 'voiceover script',
-  'scene-by-scene script'
+  { value: 'reel script', label: 'Reel' },
+  { value: 'YouTube Shorts script', label: 'YouTube Short' },
+  { value: 'TikTok script', label: 'TikTok' },
+  { value: 'long-form YouTube outline', label: 'YouTube Outline' },
+  { value: 'product promo script', label: 'Product Promo' },
+  { value: 'hook variations', label: 'Hook Ideas' },
+  { value: 'voiceover script', label: 'Voiceover' }
 ];
 
-/* One-tap starters so an empty chat isn't a blank prompt box. */
 const STARTERS = [
-  { icon: Wand2, label: 'Hook variations', text: 'Give me 5 scroll-stopping hook variations for a cinematic behind-the-scenes short.' },
-  { icon: Film, label: 'Scene breakdown', text: 'Write a scene-by-scene script for a 45-second brand film about a small production house.' },
-  { icon: Sparkles, label: 'Punch it up', text: 'Rewrite the last script with tighter pacing and a stronger closing CTA.' },
-  { icon: ArrowRightLeft, label: 'Re-platform', text: 'Adapt the current script for YouTube Shorts, keeping it under 40 seconds.' }
+  { label: '5 viral hooks', text: 'Give me 5 scroll-stopping hooks for a 30-second behind-the-scenes video.' },
+  { label: '45s product demo', text: 'Write a 45-second scene-by-scene product showcase script with a strong CTA.' },
+  { label: 'Tighten pacing', text: 'Rewrite the last script with tighter pacing and shorter lines.' },
+  { label: 'Adapt for Shorts', text: 'Adapt this script for YouTube Shorts under 40 seconds.' }
 ];
 
 const relTime = d => {
@@ -56,78 +47,22 @@ const relTime = d => {
   return `${Math.floor(s / 86400)}d ago`;
 };
 
-/* ── Typing indicator ─────────────────────────────────────────────────────── */
-
-function Thinking() {
-  return (
-    <div className="flex items-center gap-2 rounded-xl border border-[var(--accent-line)] bg-[var(--accent-soft)] px-3 py-2.5">
-      <Bot className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-      <span className="flex gap-1">
-        {[0, 1, 2].map(i => (
-          <motion.span
-            key={i}
-            className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"
-            animate={{ opacity: [0.25, 1, 0.25], y: [0, -3, 0] }}
-            transition={{ duration: 1, repeat: Infinity, delay: i * 0.15, ease: 'easeInOut' }}
-          />
-        ))}
-      </span>
-      <span className="text-[11px] text-[var(--accent)]">Script AI is writing…</span>
-    </div>
-  );
-}
-
-/* ── Chat bubble ──────────────────────────────────────────────────────────── */
-
-function Bubble({ role, content, index }) {
-  const isAssistant = role === 'assistant';
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: EASE, delay: Math.min(index * 0.03, 0.3) }}
-      className={`flex gap-2.5 ${isAssistant ? '' : 'flex-row-reverse'}`}
-    >
-      <span
-        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${
-          isAssistant
-            ? 'border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent)]'
-            : 'border-[var(--border)] bg-[var(--surface2)] text-[var(--muted)]'
-        }`}
-      >
-        {isAssistant ? <Bot className="h-3.5 w-3.5" /> : <UserIcon className="h-3.5 w-3.5" />}
-      </span>
-      <div
-        className={`min-w-0 max-w-[85%] rounded-xl border px-3 py-2.5 ${
-          isAssistant
-            ? 'border-[var(--border)] bg-[var(--surface2)]'
-            : 'border-[var(--accent-line)] bg-[var(--accent-soft)]'
-        }`}
-      >
-        <p className="whitespace-pre-wrap break-words text-[13px] leading-relaxed text-[var(--text-2)]">
-          {content}
-        </p>
-      </div>
-    </motion.div>
-  );
-}
-
-/* ── Panel ────────────────────────────────────────────────────────────────── */
-
 export default function ScriptChatPanel() {
+  const router = useRouter();
   const [conversation, setConversation] = useState(null);
   const [history, setHistory] = useState(null);
+  const [showHistory, setShowHistory] = useState(false);
   const [campaigns, setCampaigns] = useState([]);
   const [message, setMessage] = useState('');
-  const [platform, setPlatform] = useState('youtube_shorts');
+  const [platform, setPlatform] = useState('instagram');
   const [scriptType, setScriptType] = useState('reel script');
   const [campaignId, setCampaignId] = useState('');
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useToastState('success');
-  const [error, setError] = useToastState('danger');
+  const [copied, setCopied] = useState(false);
+  const [, setNotice] = useToastState('success');
+  const [, setError] = useToastState('danger');
   const scrollRef = useRef(null);
 
-  /* GET /api/scripts + /api/campaigns — neither was wired before. */
   const loadSideData = async () => {
     const [h, c] = await Promise.allSettled([
       api.get('/api/scripts'),
@@ -137,18 +72,21 @@ export default function ScriptChatPanel() {
     if (c.status === 'fulfilled') setCampaigns(c.value?.data?.campaigns || []);
   };
 
-  useEffect(() => { loadSideData(); }, []);
+  useEffect(() => {
+    loadSideData();
+  }, []);
 
   useEffect(() => {
-    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
   }, [conversation?.messages?.length, busy]);
 
-  const send = async (override) => {
+  const send = async override => {
     const text = (override ?? message).trim();
     if (!text) return;
     setBusy(true);
     setError('');
-    setNotice('');
     try {
       const payload = await api.post('/api/ai/script', {
         conversationId: conversation?._id,
@@ -167,10 +105,9 @@ export default function ScriptChatPanel() {
     }
   };
 
-  /* GET /api/scripts/:id — reopen a past thread. */
   const openThread = async id => {
     setBusy(true);
-    setError('');
+    setShowHistory(false);
     try {
       const payload = await api.get(`/api/scripts/${id}`);
       const c = payload?.data?.conversation;
@@ -187,13 +124,12 @@ export default function ScriptChatPanel() {
     }
   };
 
-  const convert = async () => {
-    if (!conversation?._id) return;
+  const saveToCampaign = async () => {
+    if (!conversation?._id || !campaignId) return;
     setBusy(true);
-    setError('');
     try {
       await api.post(`/api/scripts/${conversation._id}/convert-to-content`, { campaignId });
-      setNotice('Script converted into a content item.');
+      setNotice('Saved to campaign.');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -204,247 +140,295 @@ export default function ScriptChatPanel() {
   const startFresh = () => {
     setConversation(null);
     setMessage('');
-    setNotice('');
-    setError('');
+    setShowHistory(false);
   };
 
   const finalScript = conversation?.finalScript || {};
   const messages = conversation?.messages || [];
-  const scenes = useMemo(() => finalScript.sceneBreakdown || [], [finalScript]);
+  const scenes = useMemo(
+    () => finalScript.sceneBreakdown || finalScript.scenes || [],
+    [finalScript]
+  );
+
+  const scriptPlainText = () =>
+    [
+      finalScript.hook,
+      finalScript.voiceover || finalScript.dialogue,
+      finalScript.cta
+    ]
+      .filter(Boolean)
+      .join('\n\n') ||
+    finalScript.title ||
+    '';
+
+  const copyScript = async () => {
+    try {
+      await navigator.clipboard.writeText(scriptPlainText());
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch (_error) {
+      /* ignore */
+    }
+  };
+
+  const sendToPost = () => {
+    try {
+      window.sessionStorage.setItem(
+        'creatorops.composeDraft',
+        JSON.stringify({ baseCaption: scriptPlainText() })
+      );
+    } catch (_error) {
+      /* ignore */
+    }
+    router.push('/compose');
+  };
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[240px_minmax(0,1fr)_360px]">
-      {/* ── History rail — GET /api/scripts, previously unreachable ───────── */}
-      <aside className="order-2 space-y-3 xl:order-1">
-        <Surface pad="sm" className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--muted)]">
-              <History className="h-3 w-3" />
-              Threads
-            </span>
-            <Button size="sm" variant="ghost" onClick={startFresh} aria-label="New thread">
-              <MessageSquarePlus className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-
-          {!history ? (
-            <div className="space-y-1.5">
-              {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-11" />)}
-            </div>
-          ) : history.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-[var(--border)] px-2 py-3 text-center text-[10px] text-[var(--muted)]">
-              No saved threads yet
-            </p>
-          ) : (
-            <ul className="space-y-1">
-              {history.slice(0, 12).map(c => {
-                const active = c._id === conversation?._id;
-                return (
-                  <li key={c._id}>
-                    <button
-                      type="button"
-                      onClick={() => openThread(c._id)}
-                      className={`focus-ring w-full rounded-lg border px-2 py-1.5 text-left transition-colors ${
-                        active
-                          ? 'border-[var(--accent-line)] bg-[var(--accent-soft)]'
-                          : 'border-transparent hover:border-[var(--border)] hover:bg-[var(--surface2)]'
-                      }`}
-                    >
-                      <p className={`truncate text-[11px] font-medium ${active ? 'text-[var(--accent)]' : 'text-[var(--text)]'}`}>
-                        {c.title || c.finalScript?.title || 'Untitled thread'}
-                      </p>
-                      <p className="mt-0.5 flex items-center gap-1 text-[9px] text-[var(--muted)]">
-                        <Clock className="h-2.5 w-2.5" />
-                        {relTime(c.updatedAt || c.createdAt)}
-                        {c.platform ? <span>· {formatPlatform(c.platform)}</span> : null}
-                      </p>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Surface>
-
-        {/* Starters */}
-        <Surface pad="sm" className="space-y-2">
-          <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--muted)]">
-            <Sparkles className="h-3 w-3" />
-            Quick starts
-          </span>
-          <div className="space-y-1">
-            {STARTERS.map(s => (
-              <motion.button
-                key={s.label}
-                type="button"
-                onClick={() => send(s.text)}
-                disabled={busy}
-                whileHover={{ x: 2 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                className="focus-ring flex w-full items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface2)]/50 px-2 py-1.5 text-left text-[11px] text-[var(--text-2)] transition-colors hover:border-[var(--accent-line)] hover:text-[var(--accent)] disabled:opacity-40"
-              >
-                <s.icon className="h-3 w-3 shrink-0" />
-                <span className="truncate">{s.label}</span>
-              </motion.button>
+    <div className="space-y-4">
+      {/* Compact top controls bar — progressive disclosure for history */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Platform"
+            value={platform}
+            onChange={e => setPlatform(e.target.value)}
+            className="focus-ring rounded-full border border-[var(--border-strong)] bg-[#ffffff] px-3.5 py-1.5 text-xs font-medium text-[var(--text)]"
+          >
+            {platformOptions.map(p => (
+              <option key={p} value={p}>{formatPlatform(p)}</option>
             ))}
-          </div>
-        </Surface>
-      </aside>
+          </select>
 
-      {/* ── Chat ──────────────────────────────────────────────────────────── */}
-      <section className="order-1 min-w-0 xl:order-2">
-        <Surface pad="none" className="flex h-full flex-col overflow-hidden">
-          {/* Controls */}
-          <div className="grid gap-2 border-b border-[var(--border)] bg-[var(--surface2)]/40 p-3 sm:grid-cols-3">
-            <label className="flex flex-col gap-1">
-              <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Platform</span>
-              <select
-                value={platform}
-                onChange={e => setPlatform(e.target.value)}
-                className="focus-ring rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs text-[var(--text)]"
-              >
-                {platformOptions.map(p => <option key={p} value={p}>{formatPlatform(p)}</option>)}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Script type</span>
-              <select
-                value={scriptType}
-                onChange={e => setScriptType(e.target.value)}
-                className="focus-ring rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs text-[var(--text)]"
-              >
-                {SCRIPT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">Campaign</span>
-              {/* Was a raw ObjectId text box — nobody can type one from memory. */}
-              <select
-                value={campaignId}
-                onChange={e => setCampaignId(e.target.value)}
-                className="focus-ring rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs text-[var(--text)]"
-              >
-                <option value="">None (no conversion)</option>
-                {campaigns.map(c => (
-                  <option key={c._id} value={c._id}>{c.name}</option>
-                ))}
-              </select>
-            </label>
-          </div>
+          <select
+            aria-label="Script format"
+            value={scriptType}
+            onChange={e => setScriptType(e.target.value)}
+            className="focus-ring rounded-full border border-[var(--border-strong)] bg-[#ffffff] px-3.5 py-1.5 text-xs font-medium text-[var(--text)]"
+          >
+            {SCRIPT_TYPES.map(t => (
+              <option key={t.value} value={t.value}>{t.label}</option>
+            ))}
+          </select>
+        </div>
 
-          {/* Stream */}
+        <div className="flex items-center gap-2">
+          <Button
+            size="sm"
+            variant={showHistory ? 'outline' : 'secondary'}
+            onClick={() => setShowHistory(v => !v)}
+          >
+            <History className="h-3.5 w-3.5" />
+            History{history?.length ? ` (${history.length})` : ''}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={startFresh}>
+            <Plus className="h-3.5 w-3.5" />
+            New
+          </Button>
+        </div>
+      </div>
+
+      {/* Collapsible history drawer */}
+      <AnimatePresence initial={false}>
+        {showHistory ? (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="overflow-hidden"
+          >
+            <Surface pad="sm" className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[var(--text)]">Recent Scripts</span>
+                <button
+                  type="button"
+                  onClick={() => setShowHistory(false)}
+                  aria-label="Close history"
+                  className="rounded-lg p-1 text-[var(--muted)] hover:bg-[var(--surface2)] hover:text-[var(--text)]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              {!history ? (
+                <Skeleton className="h-12" />
+              ) : history.length === 0 ? (
+                <p className="py-2 text-xs text-[var(--muted)]">No saved scripts yet.</p>
+              ) : (
+                <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {history.slice(0, 9).map(c => {
+                    const active = c._id === conversation?._id;
+                    return (
+                      <button
+                        key={c._id}
+                        type="button"
+                        onClick={() => openThread(c._id)}
+                        className={`focus-ring rounded-xl border px-3 py-2 text-left transition-colors ${
+                          active
+                            ? 'border-[var(--accent-line)] bg-[var(--accent-soft)]'
+                            : 'border-[var(--border)] bg-[#ffffff] hover:border-[var(--border-strong)]'
+                        }`}
+                      >
+                        <p className="truncate text-xs font-semibold text-[var(--text)]">
+                          {c.title || c.finalScript?.title || 'Untitled script'}
+                        </p>
+                        <p className="mt-0.5 flex items-center gap-1 text-[11px] text-[var(--muted)]">
+                          <Clock className="h-3 w-3" />
+                          {relTime(c.updatedAt || c.createdAt)}
+                          {c.platform ? ` · ${formatPlatform(c.platform)}` : ''}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </Surface>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
+      {/* Main 2-column focused studio: Chat on left, Clean Script Sheet on right */}
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        {/* Conversation column */}
+        <Surface pad="none" className="flex flex-col overflow-hidden bg-[#ffffff] lg:col-span-7">
           <div
             ref={scrollRef}
-            className="min-h-[380px] flex-1 space-y-3 overflow-y-auto p-3"
+            className="min-h-[380px] max-h-[540px] flex-1 space-y-4 overflow-y-auto p-5"
           >
             {messages.length === 0 && !busy ? (
-              <div className="flex h-full min-h-[340px] flex-col items-center justify-center gap-3 text-center">
-                <motion.span
-                  animate={{ y: [0, -6, 0] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                  className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--accent-line)] bg-[var(--accent-soft)] shadow-[0_0_28px_-8px_var(--glow)]"
-                >
-                  <Bot className="h-5 w-5 text-[var(--accent)]" />
-                </motion.span>
-                <div>
-                  <p className="text-sm font-semibold text-[var(--text)]">Start a script</p>
-                  <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-[var(--muted)]">
-                    Ask for hooks, a UGC ad, a scene-by-scene breakdown, a revision, a
-                    shorter cut, or a platform re-optimisation.
+              <div className="flex h-full min-h-[320px] flex-col items-center justify-center gap-5 text-center">
+                <div className="space-y-1">
+                  <p className="text-base font-semibold text-[var(--text)]">
+                    What are you filming?
                   </p>
+                  <p className="text-xs text-[var(--muted)]">
+                    Describe your idea or tap a quick starter below.
+                  </p>
+                </div>
+
+                <div className="flex max-w-md flex-wrap justify-center gap-2">
+                  {STARTERS.map(s => (
+                    <button
+                      key={s.label}
+                      type="button"
+                      onClick={() => send(s.text)}
+                      disabled={busy}
+                      className="focus-ring inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                    >
+                      <Sparkles className="h-3 w-3 text-[var(--accent)]" />
+                      {s.label}
+                    </button>
+                  ))}
                 </div>
               </div>
             ) : (
               <>
-                {messages.map((m, i) => (
-                  <Bubble key={`${m.role}-${i}`} role={m.role} content={m.content} index={i} />
-                ))}
-                <AnimatePresence>
-                  {busy ? (
-                    <motion.div
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
+                {messages.map((m, i) => {
+                  const isUser = m.role !== 'assistant';
+                  return (
+                    <div
+                      key={`${m.role}-${i}`}
+                      className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}
                     >
-                      <Thinking />
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
+                      <div
+                        className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                          isUser
+                            ? 'bg-[var(--text)] text-[#ffffff]'
+                            : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]'
+                        }`}
+                      >
+                        <p className="whitespace-pre-wrap break-words">{m.content}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+                {busy ? (
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] px-3.5 py-1.5 text-xs font-medium text-[#006b5f]">
+                    <Sparkles className="h-3.5 w-3.5 animate-pulse" />
+                    Writing…
+                  </div>
+                ) : null}
               </>
             )}
           </div>
 
-          {/* Composer */}
-          <div className="border-t border-[var(--border)] bg-[var(--surface2)]/40 p-3">
+          {/* Clean prompt input */}
+          <div className="border-t border-[var(--border)] bg-[var(--surface)] p-3">
             <div className="flex items-end gap-2">
               <textarea
                 value={message}
                 onChange={e => setMessage(e.target.value)}
                 onKeyDown={e => {
-                  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                  if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
                     send();
                   }
                 }}
                 rows={2}
-                placeholder="Ask Script AI to create or revise a script…  (⌘/Ctrl + Enter to send)"
-                className="focus-ring max-h-40 min-h-[52px] flex-1 resize-y rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)] placeholder-[var(--muted)]"
+                placeholder="Write a 30s hook about… (Enter to send)"
+                className="focus-ring max-h-36 min-h-[48px] flex-1 resize-none rounded-xl border border-[var(--border-strong)] bg-[#ffffff] px-3.5 py-2.5 text-sm text-[var(--text)] placeholder-[var(--muted)]"
               />
               <Button
                 variant="primary"
+                size="lg"
                 onClick={() => send()}
                 disabled={busy || !message.trim()}
-                className="h-[52px] px-4"
+                className="h-[48px] shrink-0 px-5"
               >
                 <Send className="h-4 w-4" />
+                Write
               </Button>
             </div>
           </div>
         </Surface>
-      </section>
 
-      {/* ── Final script ──────────────────────────────────────────────────── */}
-      <aside className="order-3 space-y-3">
-        <Surface pad="sm" className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--muted)]">
-              <FileText className="h-3 w-3" />
-              Final script
-            </span>
-            {conversation?.aiProvider ? (
-              <Badge tone="accent">{conversation.aiProvider}</Badge>
-            ) : null}
-          </div>
-
+        {/* Right column: Clean Script Output Sheet */}
+        <div className="lg:col-span-5">
           {finalScript.title ? (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: EASE }}
-              className="space-y-3"
-            >
-              <h3 className="text-sm font-bold leading-snug tracking-tight text-[var(--text)]">
-                {finalScript.title}
-              </h3>
+            <Surface pad="md" className="space-y-4 bg-[#ffffff]">
+              <div className="flex items-start justify-between gap-2 border-b border-[var(--border)] pb-3">
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold leading-snug text-[var(--text)]">
+                    {finalScript.title}
+                  </h3>
+                  {finalScript.estimatedDuration ? (
+                    <p className="mt-0.5 text-xs text-[var(--muted)]">
+                      {finalScript.estimatedDuration} · {formatPlatform(platform)}
+                    </p>
+                  ) : null}
+                </div>
+                <Button size="xs" variant="ghost" onClick={copyScript}>
+                  {copied ? <Check className="h-3.5 w-3.5 text-[var(--accent)]" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? 'Copied' : 'Copy'}
+                </Button>
+              </div>
 
-              <dl className="space-y-1.5">
-                {[
-                  { k: 'Hook', v: finalScript.hook },
-                  { k: 'CTA', v: finalScript.cta },
-                  { k: 'Duration', v: finalScript.estimatedDuration }
-                ].filter(x => x.v).map(x => (
-                  <div key={x.k} className="rounded-lg border border-[var(--border)] bg-[var(--surface2)] px-2.5 py-1.5">
-                    <dt className="text-[9px] font-semibold uppercase tracking-wider text-[var(--accent)]">{x.k}</dt>
-                    <dd className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-2)]">{x.v}</dd>
-                  </div>
-                ))}
-              </dl>
-
-              {scenes.length ? (
-                <div>
-                  <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-wider text-[var(--muted)]">
-                    Scenes · {scenes.length}
+              {finalScript.hook ? (
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--olive-fg)]">
+                    Hook
+                  </span>
+                  <p className="rounded-xl bg-[var(--olive-soft)] px-3.5 py-2.5 text-sm font-medium text-[var(--text)]">
+                    {finalScript.hook}
                   </p>
+                </div>
+              ) : null}
+
+              {finalScript.voiceover || finalScript.dialogue ? (
+                <div className="space-y-1">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                    Script
+                  </span>
+                  <p className="whitespace-pre-wrap rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-sm leading-relaxed text-[var(--text)]">
+                    {finalScript.voiceover || finalScript.dialogue}
+                  </p>
+                </div>
+              ) : null}
+
+              {scenes.length > 0 ? (
+                <div className="space-y-1.5">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                    Scenes
+                  </span>
                   <ol className="space-y-1.5">
                     {scenes.map((scene, i) => {
                       const isStr = typeof scene === 'string';
@@ -453,17 +437,16 @@ export default function ScriptChatPanel() {
                         : scene.label || (scene.sceneNumber ? `Scene ${scene.sceneNumber}` : null);
                       const body = isStr
                         ? scene
-                        : scene.description || scene.visualDescription || scene.audioDescription ||
-                          scene.dialogue || scene.textOnScreen || JSON.stringify(scene);
+                        : scene.description || scene.visualDescription || scene.dialogue || '';
                       return (
                         <li
                           key={i}
-                          className="flex gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface2)] px-2.5 py-1.5"
+                          className="flex gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs leading-relaxed text-[var(--text-2)]"
                         >
-                          <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-[var(--accent-line)] bg-[var(--accent-soft)] text-[8px] font-bold text-[var(--accent)]">
+                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[10px] font-bold text-[#006b5f]">
                             {i + 1}
                           </span>
-                          <span className="min-w-0 text-[11px] leading-relaxed text-[var(--text-2)]">
+                          <span className="min-w-0">
                             {label ? <strong className="text-[var(--text)]">{label}: </strong> : null}
                             {body}
                           </span>
@@ -474,41 +457,55 @@ export default function ScriptChatPanel() {
                 </div>
               ) : null}
 
-              {finalScript.voiceover || finalScript.dialogue ? (
-                <div>
-                  <p className="mb-1.5 text-[9px] font-semibold uppercase tracking-wider text-[var(--muted)]">
-                    Voiceover
-                  </p>
-                  <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded-lg border border-[var(--border)] bg-[var(--surface2)] p-2.5 text-[11px] leading-relaxed text-[var(--text-2)]">
-                    {finalScript.voiceover || finalScript.dialogue}
-                  </pre>
+              {finalScript.cta ? (
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5">
+                  <span className="text-xs font-semibold text-[var(--muted)]">CTA</span>
+                  <span className="text-xs font-medium text-[var(--text)]">{finalScript.cta}</span>
                 </div>
               ) : null}
 
-              <Button
-                variant="primary"
-                onClick={convert}
-                disabled={busy || !campaignId}
-                className="w-full"
-              >
-                <ArrowRightLeft className="h-3.5 w-3.5" />
-                Convert to content item
-              </Button>
-              {!campaignId ? (
-                <p className="text-center text-[10px] text-[var(--muted)]">
-                  Pick a campaign above to enable conversion.
-                </p>
-              ) : null}
-            </motion.div>
+              {/* Primary handoff + optional campaign save */}
+              <div className="space-y-2.5 border-t border-[var(--border)] pt-3">
+                <Button variant="primary" size="lg" onClick={sendToPost} className="w-full">
+                  <Send className="h-4 w-4" />
+                  Send to Post
+                </Button>
+
+                {campaigns.length > 0 ? (
+                  <div className="flex items-center gap-2">
+                    <select
+                      aria-label="Save to campaign"
+                      value={campaignId}
+                      onChange={e => setCampaignId(e.target.value)}
+                      className="focus-ring min-w-0 flex-1 rounded-lg border border-[var(--border-strong)] bg-[#ffffff] px-2.5 py-2 text-xs text-[var(--text)]"
+                    >
+                      <option value="">Save to a campaign…</option>
+                      {campaigns.map(c => (
+                        <option key={c._id} value={c._id}>{c.name}</option>
+                      ))}
+                    </select>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={saveToCampaign}
+                      disabled={busy || !campaignId}
+                    >
+                      <FolderPlus className="h-3.5 w-3.5" />
+                      Save
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+            </Surface>
           ) : (
             <EmptyState
               icon={FileText}
-              title="No final script yet"
-              description="Once Script AI settles on a structured script, its hook, CTA, scenes and voiceover land here."
+              title="Your script appears here"
+              description="Once generated, you can copy it or send it straight into Create Post."
             />
           )}
-        </Surface>
-      </aside>
+        </div>
+      </div>
     </div>
   );
 }

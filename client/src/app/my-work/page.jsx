@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 import AppShell from '../../components/layout/AppShell';
-import { Badge, Button, EmptyState, Page, Section, Skeleton } from '../../components/ds';
+import { Badge, Button, EmptyState, Page, PageHeader, Section, Skeleton } from '../../components/ds';
 import { api } from '../../lib/api';
 import { useToastState } from '../../components/ui/toast';
 
@@ -75,14 +75,14 @@ export default function MyWorkPage() {
   return (
     <AppShell>
       <Page>
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">Plan</p>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">My Work</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
-            Everything assigned to you across the projects you are on, work teammates handed you, and what you have
-            submitted for approval.
-          </p>
-        </div>
+        <PageHeader
+          title="Tasks & Work"
+          actions={
+            <Button as="a" href="/campaigns" variant="primary" size="md">
+              Campaigns
+            </Button>
+          }
+        />
 
 
         {incoming.length > 0 ? (

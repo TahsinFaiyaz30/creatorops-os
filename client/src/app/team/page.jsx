@@ -131,60 +131,42 @@ export default function TeamCurrentPage() {
   return (
     <AppShell>
       <Page>
-        <header className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]/75 p-5 backdrop-blur-xl">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_100%_at_0%_0%,var(--accent-soft),transparent_58%)]"
-          />
-          <div className="relative flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">Team</p>
-              <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold tracking-tight text-[var(--text)]">
-                {team.name}
-                {viewer.isOwner ? <Crown className="h-4 w-4 text-warning" /> : null}
-              </h1>
-              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[var(--muted)]">
-                {team.description || 'No description yet.'}
-              </p>
-              <p className="mt-2 text-[11px] text-[var(--muted)]">
-                Owned by <span className="font-semibold text-[var(--text-2)]">{team.owner?.name}</span> ·{' '}
-                {members.length} member{members.length === 1 ? '' : 's'}
-              </p>
-            </div>
-            <div className="flex flex-col items-end gap-2">
-              <Badge tone={viewer.isOwner ? 'accent' : 'neutral'}>
-                <ShieldCheck className="h-2.5 w-2.5" />
-                {viewer.role?.name || (viewer.isOwner ? 'Owner' : 'Member')}
+        <header className="flex flex-wrap items-center justify-between gap-3 pb-1">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <h1 className="truncate text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[26px]">
+              {team.name}
+            </h1>
+            {viewer.isOwner ? <Crown className="h-4 w-4 shrink-0 text-warning" /> : null}
+            <Badge tone={viewer.isOwner ? 'olive' : 'neutral'}>
+              {viewer.role?.name || (viewer.isOwner ? 'Owner' : 'Member')}
+            </Badge>
+            {team.settings?.requirePublishApproval ? (
+              <Badge tone="warning">
+                <Lock className="h-2.5 w-2.5" />
+                Approval required
               </Badge>
-              {team.settings?.requirePublishApproval ? (
-                <Badge tone="warning">
-                  <Lock className="h-2.5 w-2.5" />
-                  release approval required
-                </Badge>
-              ) : null}
-              {!viewer.isOwner ? (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  loading={busy === 'leave'}
-                  onClick={() =>
-                    run('leave', async () => {
-                      await api.post('/api/teams/current/leave', {});
-                      clearActiveWorkspace();
-                      window.location.href = '/team';
-                    })
-                  }
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Leave team
-                </Button>
-              ) : null}
-            </div>
+            ) : null}
           </div>
+          {!viewer.isOwner ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              loading={busy === 'leave'}
+              onClick={() =>
+                run('leave', async () => {
+                  await api.post('/api/teams/current/leave', {});
+                  clearActiveWorkspace();
+                  window.location.href = '/team';
+                })
+              }
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Leave team
+            </Button>
+          ) : null}
         </header>
 
-
-        <div className="flex gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)]/70 p-1 backdrop-blur-xl">
+        <div className="inline-flex w-fit gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
           {[
             { id: 'members', label: 'Members', icon: Users },
             { id: 'positions', label: 'Positions', icon: ShieldCheck },
@@ -195,19 +177,14 @@ export default function TeamCurrentPage() {
               type="button"
               onClick={() => setTab(item.id)}
               aria-pressed={tab === item.id}
-              className={`focus-ring relative inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
-                tab === item.id ? 'text-[var(--accent)]' : 'text-[var(--muted)] hover:text-[var(--text)]'
+              className={`focus-ring inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors ${
+                tab === item.id
+                  ? 'border border-[var(--olive-line)] bg-[var(--olive-soft)] text-[var(--text)]'
+                  : 'border border-transparent text-[var(--muted)] hover:text-[var(--text-2)]'
               }`}
             >
-              {tab === item.id ? (
-                <motion.span
-                  layoutId="team-tab"
-                  className="absolute inset-0 rounded-lg bg-[var(--accent-soft)] ring-1 ring-inset ring-[var(--accent-line)]"
-                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                />
-              ) : null}
-              <item.icon className="relative h-3.5 w-3.5" />
-              <span className="relative">{item.label}</span>
+              <item.icon className="h-3.5 w-3.5" />
+              <span>{item.label}</span>
             </button>
           ))}
         </div>

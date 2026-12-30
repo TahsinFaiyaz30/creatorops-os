@@ -477,51 +477,30 @@ export default function AccountsPage() {
 
   return (
     <AppShell>
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <BackgroundBeams className="opacity-25 dark:opacity-50" />
-        <div className="absolute inset-0 bg-blueprint [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
-      </div>
-
       <Page>
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-            Distribute
-          </p>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-            Connections
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-1">
+          <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[26px]">
+            Connected Accounts
           </h1>
-          <div className="max-w-3xl">
-            <TextGenerateEffect
-              words="Real OAuth links to every platform you publish through. Tokens are exchanged and stored server-side, scoped per account, and never handed to the browser."
-              className="font-normal"
-              duration={0.5}
-            />
-          </div>
         </div>
 
-
-        <div className="flex gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)]/70 p-1 backdrop-blur-xl">
+        <div className="inline-flex w-fit gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
           {[
-            { id: 'connections', label: 'Connections' },
-            { id: 'formats', label: 'Platform rules' }
+            { id: 'connections', label: 'Accounts' },
+            { id: 'formats', label: 'Platform Rules' }
           ].map(item => (
             <button
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
               aria-pressed={tab === item.id}
-              className={`focus-ring relative inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold transition-colors ${
-                tab === item.id ? 'text-[var(--accent)]' : 'text-[var(--muted)] hover:text-[var(--text)]'
+              className={`focus-ring rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                tab === item.id
+                  ? 'border border-[var(--olive-line)] bg-[var(--olive-soft)] text-[var(--text)]'
+                  : 'border border-transparent text-[var(--muted)] hover:text-[var(--text-2)]'
               }`}
             >
-              {tab === item.id ? (
-                <motion.span
-                  layoutId="accounts-tab"
-                  className="absolute inset-0 rounded-lg bg-[var(--accent-soft)] ring-1 ring-inset ring-[var(--accent-line)]"
-                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                />
-              ) : null}
-              <span className="relative">{item.label}</span>
+              {item.label}
             </button>
           ))}
         </div>
@@ -532,11 +511,9 @@ export default function AccountsPage() {
         <>
         {stats ? (
           <GlareStatGrid>
-            <GlareStat label="Linked accounts" value={stats.linked} icon={Link2} tint={GLARE_TINTS[0]} />
-            <GlareStat label="Platforms ready" value={`${stats.ready}/${stats.total}`} icon={Plug} tint={GLARE_TINTS[1]} hint="Credentials present" />
-            <GlareStat label="Needs attention" value={stats.needsAttention} icon={ShieldAlert} tint={GLARE_TINTS[2]} />
-            <GlareStat label="Token expiring" value={stats.expiring} icon={Clock} tint={GLARE_TINTS[3]} />
-            <GlareStat label="Healthy" value={Math.max(0, stats.linked - stats.needsAttention)} icon={CircleCheck} tint={GLARE_TINTS[4]} />
+            <GlareStat label="Connected" value={stats.linked} icon={Link2} hint={`${Math.max(0, stats.linked - stats.needsAttention)} healthy`} />
+            <GlareStat label="Available Platforms" value={`${stats.ready}/${stats.total}`} icon={Plug} />
+            <GlareStat label="Needs Attention" value={stats.needsAttention + stats.expiring} icon={ShieldAlert} />
           </GlareStatGrid>
         ) : null}
 

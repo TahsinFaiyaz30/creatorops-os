@@ -68,18 +68,20 @@ export default function BrandCircularDetailPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <header className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p className="text-sm uppercase tracking-[0.18em] text-mint">Circular detail</p>
-              <h1 className="mt-2 text-3xl font-bold text-[var(--text)]">{circular.title}</h1>
-              <p className="mt-2 text-sm text-[var(--muted)]">{circular.productName} · {circular.productCategory}</p>
-            </div>
-            <span className="rounded-full bg-mint/10 px-3 py-1 text-sm font-semibold text-mint">{circular.status}</span>
+        <header className="space-y-3 border-b border-[var(--border)] pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[26px]">{circular.title}</h1>
+            <span className="rounded-full border border-[var(--olive-line)] bg-[var(--olive-soft)] px-3 py-1 text-xs font-medium text-[var(--olive-fg)]">{circular.status}</span>
           </div>
-          <p className="mt-4 max-w-4xl text-sm text-[var(--text)]">{circular.productDescription}</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {(circular.platforms || []).map(platform => <span key={platform} className="rounded-full bg-[var(--surface2)] px-2 py-1 text-xs text-[var(--text)]">{formatPlatform(platform)}</span>)}
+          {circular.productDescription ? (
+            <p className="max-w-3xl text-sm text-[var(--text-2)]">{circular.productDescription}</p>
+          ) : null}
+          <div className="flex flex-wrap gap-1.5">
+            {(circular.platforms || []).map(platform => (
+              <span key={platform} className="rounded-full border border-[var(--border)] bg-[var(--surface2)] px-2.5 py-0.5 text-xs text-[var(--text-2)]">
+                {formatPlatform(platform)}
+              </span>
+            ))}
           </div>
         </header>
         {message && <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-sm text-[var(--text)]">{message}</div>}

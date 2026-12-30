@@ -6,7 +6,7 @@ import AppShell from '../../../components/layout/AppShell';
 import ContentIdeaForm from '../../../components/campaign/ContentIdeaForm';
 import ContentBoard from '../../../components/campaign/ContentBoard';
 import ProjectTeamPanel from '../../../components/campaign/ProjectTeamPanel';
-import LiveEventFeed from '../../../components/events/LiveEventFeed';
+import { Badge, Button, Page, PageHeader } from '../../../components/ds';
 import { api } from '../../../lib/api';
 import { getUser } from '../../../lib/auth';
 import { formatPlatform, platformOptions } from '../../../lib/platforms';
@@ -94,19 +94,25 @@ export default function CampaignDetailPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
-        <header className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-          <p className="text-sm uppercase tracking-[0.18em] text-mint">Campaign</p>
-          <h1 className="mt-2 text-3xl font-bold text-[var(--text)]">{campaign?.name || 'Loading campaign'}</h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">{campaign?.goal}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
+      <Page>
+        <PageHeader
+          title={campaign?.name || 'Campaign'}
+          actions={
+            <Button as="a" href="/compose" variant="primary" size="md">
+              Create Post
+            </Button>
+          }
+        />
+
+        {(campaign?.platforms || []).length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
             {(campaign?.platforms || []).map(platform => (
-              <span key={platform} className="rounded-full bg-mint/10 px-2.5 py-1 text-xs text-mint">
+              <Badge key={platform} tone="olive">
                 {formatPlatform(platform)}
-              </span>
+              </Badge>
             ))}
           </div>
-        </header>
+        ) : null}
 
         <CampaignTrackingPanel tracking={tracking} />
 
@@ -139,9 +145,7 @@ export default function CampaignDetailPage() {
             <ContentBoard items={contentItems} variantsByContent={variantsByContent} user={user} onRefresh={load} />
           </div>
         </section>
-
-        <LiveEventFeed compact />
-      </div>
+      </Page>
     </AppShell>
   );
 }
@@ -157,14 +161,10 @@ function CampaignTrackingPanel({ tracking }) {
 
   return (
     <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold text-[var(--text)]">Campaign Tracking</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Counts come from stored content, variants, real publish jobs, workflow events, and synced platform data.</p>
-        </div>
-        <div className="text-right text-xs text-[var(--muted)]">
-          <div>{tracking.totalContentItems} content items</div>
-          <div>{tracking.totalVariants} variants</div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold text-[var(--text)]">Campaign Tracking</h2>
+        <div className="text-xs text-[var(--muted)]">
+          {tracking.totalContentItems} items · {tracking.totalVariants} variants
         </div>
       </div>
       <div className="mt-4 grid gap-3 md:grid-cols-5">

@@ -18,20 +18,14 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="light" data-theme="light" suppressHydrationWarning>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/*
-          Applies the theme class before first paint. ThemeProvider only sets it
-          in a mount effect, so without this every Tailwind `dark:` variant
-          resolved light on the server render and snapped on hydration. Runs
-          synchronously and is inert if localStorage is unavailable.
-        */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('creatorops.theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}var r=document.documentElement;r.classList.add(t);r.classList.remove(t==='dark'?'light':'dark');r.dataset.theme=t;r.style.colorScheme=t;}catch(e){document.documentElement.classList.add('dark');}})();`
+            __html: `(function(){try{var r=document.documentElement;r.classList.add('light');r.classList.remove('dark');r.dataset.theme='light';r.style.colorScheme='light';}catch(e){}})();`
           }}
         />
       </head>

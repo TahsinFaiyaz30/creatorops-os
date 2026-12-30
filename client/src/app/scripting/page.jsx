@@ -1,88 +1,70 @@
 'use client';
 
-/**
- * Script AI — POST /api/ai/script, GET /api/scripts, GET /api/scripts/:id,
- * POST /api/scripts/:id/convert-to-content
- *
- * Header matches Dashboard / Campaigns / Compose. The metric row reads from
- * GET /api/scripts, which no client code called before this page.
- */
-
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ArrowUpRight, FileText, Sparkles } from 'lucide-react';
 
 import AppShell from '../../components/layout/AppShell';
 import ScriptChatPanel from '../../components/scripting/ScriptChatPanel';
-import { TextGenerateEffect } from '../../components/ui/text-generate-effect';
-import { BackgroundBeams } from '../../components/ui/background-beams';
-import { Page } from '../../components/ds';
-import { api } from '../../lib/api';
+import CaptionWriterPanel from '../../components/scripting/CaptionWriterPanel';
+import { Button, Page } from '../../components/ds';
 
 export default function ScriptingPage() {
-  const [conversations, setConversations] = useState(null);
+  const [tab, setTab] = useState('scripts');
 
   useEffect(() => {
-    api
-      .get('/api/scripts')
-      .then(p => setConversations(p?.data?.conversations || []))
-      .catch(() => setConversations([]));
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'captions') setTab('captions');
   }, []);
-
-  const stats = useMemo(() => {
-    if (!conversations) return null;
-    const withFinal = conversations.filter(c => c.finalScript?.title);
-    const providers = new Set(conversations.map(c => c.aiProvider).filter(Boolean));
-    const latest = conversations
-      .map(c => new Date(c.updatedAt || c.createdAt || 0).getTime())
-      .sort((a, b) => b - a)[0];
-    return {
-      threads: conversations.length,
-      finals: withFinal.length,
-      messages: conversations.reduce((s, c) => s + (c.messages?.length || 0), 0),
-      provider: providers.size ? [...providers][0] : 'fallback',
-      lastActive: latest
-        ? new Date(latest).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-        : '—'
-    };
-  }, [conversations]);
 
   return (
     <AppShell>
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <BackgroundBeams className="opacity-25 dark:opacity-50" />
-        <div className="absolute inset-0 bg-blueprint [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
-      </div>
-
-      <Page>
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-            Create
-          </p>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-            Script AI
+      <Page className="space-y-6">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[26px]">
+            AI Writer
           </h1>
-          <div className="max-w-3xl">
-            <TextGenerateEffect
-              words="Draft, revise, shorten, expand or re-platform a script in conversation. Gemini and Groq are optional — a JavaScript fallback keeps the room working without a key."
-              className="font-normal"
-              duration={0.5}
-            />
+
+          {/* Centered mode switch */}
+          <div
+            role="tablist"
+            aria-label="Writer mode"
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1"
+          >
+            {[
+              { id: 'scripts', label: 'Scripts', icon: FileText },
+              { id: 'captions', label: 'Captions', icon: Sparkles }
+            ].map(option => {
+              const active = tab === option.id;
+              const Icon = option.icon;
+              return (
+                <button
+                  key={option.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => setTab(option.id)}
+                  className={`focus-ring inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? 'bg-[var(--text)] text-[#ffffff]'
+                      : 'text-[var(--text-2)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {option.label}
+                </button>
+              );
+            })}
           </div>
-        </div>
 
-        {/*
-          The four oversized stat tiles are gone. This is a writing surface, and
-          counting your own threads above the thing you came here to write in
-          pushed the chat below the fold for no working benefit.
-        */}
-        {stats ? (
-          <p className="text-xs text-[var(--muted)]">
-            {stats.threads} thread{stats.threads === 1 ? '' : 's'} · {stats.finals} final script
-            {stats.finals === 1 ? '' : 's'} · engine {stats.provider}
-            {stats.lastActive !== '—' ? ` · last active ${stats.lastActive}` : ''}
-          </p>
-        ) : null}
+          <Button as={Link} href="/compose" variant="secondary" size="sm">
+            Go to Composer
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Button>
+        </header>
 
-        <ScriptChatPanel />
+        {tab === 'scripts' ? <ScriptChatPanel /> : <CaptionWriterPanel />}
       </Page>
     </AppShell>
   );

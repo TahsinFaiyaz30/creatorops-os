@@ -156,15 +156,9 @@ export default function AdminPanelPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <header className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-mint">Server control</p>
-              <h1 className="mt-1 text-2xl font-bold text-[var(--text)]">Admin Panel</h1>
-              <p className="mt-1 text-sm text-[var(--muted)]">Admin-only workspace and server workflow overview.</p>
-            </div>
-            <RoleBadge user={user} />
-          </div>
+        <header className="flex flex-wrap items-center justify-between gap-4 pb-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[26px]">Admin</h1>
+          <RoleBadge user={user} />
         </header>
 
         <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">

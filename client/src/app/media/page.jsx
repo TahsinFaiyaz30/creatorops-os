@@ -410,37 +410,24 @@ export default function MediaPage() {
 
   return (
     <AppShell>
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <BackgroundBeams className="opacity-25 dark:opacity-50" />
-        <div className="absolute inset-0 bg-blueprint [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
-      </div>
-
       <Page>
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">Create</p>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-1">
+          <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[26px]">
             Media Library
           </h1>
-          <div className="max-w-3xl">
-            <TextGenerateEffect
-              words="Every asset stored against this workspace. Rename, open or delete — and watch what the cleanup worker is about to reclaim."
-              className="font-normal"
-              duration={0.5}
-            />
-          </div>
+          <Button as="a" href="/compose" variant="primary" size="md">
+            Upload Media
+          </Button>
         </div>
-
 
         {stats ? (
           <GlareStatGrid>
-            <GlareStat label="Assets"    value={stats.total}          icon={Images}     tint={GLARE_TINTS[0]} />
-            <GlareStat label="Images"    value={stats.images}         icon={ImageIcon}  tint={GLARE_TINTS[1]} />
-            <GlareStat label="Videos"    value={stats.videos}         icon={Film}       tint={GLARE_TINTS[2]} />
-            <GlareStat label="Stored"    value={fmtBytes(stats.bytes)} icon={HardDrive} tint={GLARE_TINTS[3]} />
+            <GlareStat label="Files" value={stats.total} icon={Images} hint={`${stats.images} images · ${stats.videos} videos`} />
+            <GlareStat label="Storage" value={fmtBytes(stats.bytes)} icon={HardDrive} />
             {inTeam ? (
-              <GlareStat label="Pinned" value={stats.pinned} icon={FolderLock} tint={GLARE_TINTS[4]} hint="Limited to one project's crew" />
+              <GlareStat label="Project-only" value={stats.pinned} icon={FolderLock} />
             ) : (
-              <GlareStat label="Temporary" value={stats.temporary} icon={Clock} tint={GLARE_TINTS[4]} hint="Pending cleanup" />
+              <GlareStat label="Temporary" value={stats.temporary} icon={Clock} />
             )}
           </GlareStatGrid>
         ) : null}

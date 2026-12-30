@@ -16,96 +16,58 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root,
+.light,
 .dark {
-  /* Surfaces — near-black, low-chroma, stepped for real elevation */
-  --bg:        #050505;
-  --surface:   #0b0b0d;
-  --surface2:  #121216;
-  --surface3:  #1a1a20;
+  /* White canvas & alabaster surfaces (60%) */
+  --bg:        #ffffff;
+  --surface:   #f8f9fa;
+  --surface2:  #f1f3f5;
+  --surface3:  #e9ecef;
 
   /* Hairlines */
-  --border:        rgba(255, 255, 255, 0.10);
-  --border-strong: rgba(255, 255, 255, 0.20);
+  --border:        #e2e5e9;
+  --border-strong: #cbd2d9;
 
-  /* Type */
-  --text:   #fafafa;
-  --text-2: #d4d4d8;
-  --muted:  #8b8b94;
+  /* Jet Black typography & hierarchy (30%) */
+  --text:   #0a0a0a;
+  --text-2: #3d434a;
+  --muted:  #6e7681;
 
-  /* Brand accent — replaces the old pure-white "mint".
-     Stored as space-separated RGB channels because Tailwind 3 can only apply
-     opacity modifiers (bg-mint/10, border-mint/30 — ~170 usages) to a colour
-     declared as `rgb(var(--x) / <alpha-value>)`. A plain hex var breaks them. */
-  --accent-rgb:  167 139 250;
+  /* Primary Action / Focus Accent — Deep Vibrant Turquoise (#00A896) */
+  --accent-rgb:  0 168 150;
   --accent:      rgb(var(--accent-rgb));
-  --accent-hover:#c4b5fd;
-  --accent-fg:   #16091f;
-  --accent-soft: rgb(var(--accent-rgb) / 0.14);
-  --accent-line: rgb(var(--accent-rgb) / 0.35);
-
-  /* Semantic — channels for the same reason */
-  --success-rgb: 52 211 153;
-  --warning-rgb: 251 191 36;
-  --danger-rgb:  251 113 133;
-  --info-rgb:    56 189 248;
-  --success: rgb(var(--success-rgb));
-  --warning: rgb(var(--warning-rgb));
-  --danger:  rgb(var(--danger-rgb));
-  --info:    rgb(var(--info-rgb));
-
-  /* Effects */
-  /* Chart series colour. The UI accent (#a78bfa, L 0.709) sits above the dark
-     chart band (0.48–0.67); this is the same violet stepped for the dark
-     surface, validated for band + contrast. */
-  --viz-series-1: #9085e9;
-  --viz-grid: rgba(255, 255, 255, 0.07);
-
-  --ring:  rgba(167, 139, 250, 0.55);
-  --glow:  rgba(167, 139, 250, 0.22);
-  --shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.75);
-  --grid-line: rgba(255, 255, 255, 0.035);
-
-  color-scheme: dark;
-  --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
-}
-
-.light {
-  --bg:        #fbfbfc;
-  --surface:   #ffffff;
-  --surface2:  #f4f4f6;
-  --surface3:  #eaeaee;
-
-  --border:        rgba(9, 9, 11, 0.10);
-  --border-strong: rgba(9, 9, 11, 0.20);
-
-  --text:   #09090b;
-  --text-2: #3f3f46;
-  --muted:  #6b6b76;
-
-  --accent-rgb:  124 58 237;
-  --accent:      rgb(var(--accent-rgb));
-  --accent-hover:#6d28d9;
+  --accent-hover:#008f7f;
   --accent-fg:   #ffffff;
-  --accent-soft: rgb(var(--accent-rgb) / 0.10);
-  --accent-line: rgb(var(--accent-rgb) / 0.30);
+  --accent-soft: #e6f7f5;
+  --accent-line: rgb(var(--accent-rgb) / 0.42);
 
-  --success-rgb: 5 150 105;
-  --warning-rgb: 180 83 9;
-  --danger-rgb:  225 29 72;
-  --info-rgb:    2 132 199;
+  /* Secondary Brand / Structural Accent — Rich Ochre (#C98A1A) */
+  --ochre-rgb:   201 138 26;
+  --ochre:       rgb(var(--ochre-rgb));
+  --olive-rgb:   201 138 26;
+  --olive:       rgb(var(--olive-rgb));
+  --olive-soft:  #fdf5e6;
+  --olive-line:  rgb(var(--olive-rgb) / 0.42);
+  --olive-fg:    #7a5107;
+
+  /* Semantic */
+  --success-rgb: 13 148 136;
+  --warning-rgb: 201 138 26;
+  --danger-rgb:  220 38 38;
+  --info-rgb:    0 168 150;
   --success: rgb(var(--success-rgb));
   --warning: rgb(var(--warning-rgb));
   --danger:  rgb(var(--danger-rgb));
   --info:    rgb(var(--info-rgb));
 
-  --viz-series-1: #7c3aed;
-  --viz-grid: rgba(9, 9, 11, 0.08);
+  /* Charts & subtle effects */
+  --viz-series-1: #00a896;
+  --viz-grid: rgba(10, 10, 10, 0.06);
 
-  --ring:  rgba(124, 58, 237, 0.45);
-  --glow:  rgba(124, 58, 237, 0.16);
-  --shadow: 0 18px 50px -18px rgba(9, 9, 11, 0.20);
-  --grid-line: rgba(9, 9, 11, 0.05);
+  --ring:  rgba(0, 168, 150, 0.38);
+  --glow:  rgba(0, 168, 150, 0.14);
+  --shadow: 0 8px 24px -12px rgba(10, 10, 10, 0.10);
+  --grid-line: rgba(10, 10, 10, 0.04);
 
   color-scheme: light;
   --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
@@ -166,10 +128,10 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .rail-scroll { scrollbar-width: none; -ms-overflow-style: none; }
 .rail-scroll::-webkit-scrollbar { width: 0; height: 0; }
 
-/* ── Sidebar active link — was white-on-white in light mode ────────────────── */
+/* ── Sidebar active link ─────────────────────────────────────────────────── */
 .nav-active {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--olive-soft);
+  color: var(--text);
   box-shadow: inset 2px 0 0 var(--accent);
 }
 
@@ -245,25 +207,17 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
  * ────────────────────────────────────────────────────────────────────────── */
 
 .sidebar-active-pill {
-  background: linear-gradient(135deg, #5B34E8, #7C3AED, #9333EA);
+  background: var(--olive-soft);
+  border: 1px solid var(--olive-line);
 }
 
 .sidebar-icon-glow {
   border-radius: 10px;
-  box-shadow: 0 0 12px 3px rgba(167, 139, 250, 0.32);
-}
-.light .sidebar-icon-glow {
-  box-shadow: 0 0 12px 3px rgba(124, 58, 237, 0.24);
 }
 
-/* Glassmorphic active group well */
 .sidebar-glass-well {
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  background: color-mix(in srgb, var(--surface) 55%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
-  box-shadow: inset 0 1px 0 0 rgba(255,255,255,0.06),
-              0 4px 16px -4px rgba(0,0,0,0.25);
+  background: var(--surface2);
+  border: 1px solid var(--border);
 }
 
 /* Respect reduced-motion globally for CSS-driven animation */

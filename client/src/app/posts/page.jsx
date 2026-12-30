@@ -336,36 +336,21 @@ export default function PostsPage() {
 
   return (
     <AppShell>
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <BackgroundBeams className="opacity-25 dark:opacity-50" />
-        <div className="absolute inset-0 bg-blueprint [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
-      </div>
-
       <Page>
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-            Measure
-          </p>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-1">
+          <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[26px]">
             Published Posts
           </h1>
-          <div className="max-w-3xl">
-            <TextGenerateEffect
-              words="Every post the pipeline shipped, with the live provider link, the account it went out from, and the idea it started as. Re-sync pulls fresh metrics straight from the platform."
-              className="font-normal"
-              duration={0.5}
-            />
-          </div>
+          <Button as="a" href="/compose" variant="primary" size="md">
+            Create Post
+          </Button>
         </div>
-
 
         {stats ? (
           <GlareStatGrid>
-            <GlareStat label="Posts"        value={stats.total}  icon={Rss}           tint={GLARE_TINTS[0]} />
-            <GlareStat label="Post groups"  value={stats.groups} icon={Layers}        tint={GLARE_TINTS[1]} hint="One idea, many platforms" />
-            <GlareStat label="Live"         value={stats.live}   icon={Activity}      tint={GLARE_TINTS[2]} />
-            <GlareStat label="Failed"       value={stats.failed} icon={TriangleAlert} tint={GLARE_TINTS[3]} />
-            <GlareStat label="Never synced" value={stats.stale}  icon={RefreshCw}     tint={GLARE_TINTS[4]} />
+            <GlareStat label="Published" value={stats.total} icon={Rss} hint={`${stats.groups} post groups`} />
+            <GlareStat label="Live" value={stats.live} icon={Activity} />
+            <GlareStat label="Needs Sync" value={stats.stale} icon={RefreshCw} hint={stats.failed ? `${stats.failed} failed` : undefined} />
           </GlareStatGrid>
         ) : null}
 

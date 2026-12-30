@@ -1493,45 +1493,31 @@ export default function PublishingPage() {
       </div>
 
       <Page>
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-          <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-              Distribute
-            </p>
-            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-              Post Dispatch
-            </h1>
-            <div className="max-w-3xl">
-              <TextGenerateEffect
-                words="Every publish, from the first byte leaving this browser to the live post URL. Uploads resume from their own verified offset, so closing the tab never costs you the transfer."
-                className="font-normal"
-                duration={0.5}
-              />
-            </div>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-1">
+          <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[26px]">
+            Schedule &amp; Queue
+          </h1>
           <div className="flex shrink-0 items-center gap-2">
-            <Button as="a" href="/compose" variant="primary" size="sm">
-              <Send className="h-3.5 w-3.5" />
-              Compose
-            </Button>
             <Button
               variant="secondary"
               size="sm"
               onClick={() => load().catch(err => setMessage(err.message))}
               title="Refresh"
-              aria-label="Refresh dispatches"
+              aria-label="Refresh queue"
             >
               <RefreshCw className="h-3.5 w-3.5" />
+            </Button>
+            <Button as="a" href="/compose" variant="primary" size="md">
+              <Send className="h-3.5 w-3.5" />
+              Create Post
             </Button>
           </div>
         </div>
 
         <GlareStatGrid>
-          <GlareStat label="Uploading"   value={stats.uploading}    icon={UploadCloud}   tint={GLARE_TINTS[0]} hint="Browser → cloud" />
-          <GlareStat label="Queued"      value={stats.queued}       icon={Clock3}        tint={GLARE_TINTS[1]} hint="Waiting on worker" />
-          <GlareStat label="Processing"  value={stats.processing}   icon={Activity}      tint={GLARE_TINTS[2]} hint="Provider ingest" />
-          <GlareStat label="Needs you"   value={stats.review}       icon={AlertTriangle} tint={GLARE_TINTS[3]} hint="Failed or blocked" />
-          <GlareStat label="Published"   value={stats.published}    icon={CheckCircle2}  tint={GLARE_TINTS[4]} hint="Fully released" />
+          <GlareStat label="In Progress" value={stats.uploading + stats.queued + stats.processing} icon={Clock3} hint={`${stats.queued} queued · ${stats.uploading} uploading`} />
+          <GlareStat label="Needs Attention" value={stats.review} icon={AlertTriangle} />
+          <GlareStat label="Published" value={stats.published} icon={CheckCircle2} />
         </GlareStatGrid>
 
         <PipelineRail

@@ -520,48 +520,26 @@ export default function BrandCircularsPage() {
 
   return (
     <AppShell>
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <BackgroundBeams className="opacity-25 dark:opacity-50" />
-        <div className="absolute inset-0 bg-blueprint [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
-      </div>
-
       <Page>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-              Marketplace
-            </p>
-            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-              Brand Circulars
-            </h1>
-            <div className="max-w-3xl">
-              <TextGenerateEffect
-                words="Brands post the brief — product, budget, deliverables, deadline — and creators apply with real synced platform stats. Move a circular through draft, open, closed and archived from here."
-                className="font-normal"
-                duration={0.5}
-              />
-            </div>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-1">
+          <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[26px]">
+            Opportunities
+          </h1>
           {canManage ? (
-            <Button as="a" href="/brand-circulars/create" variant="primary" className="shrink-0">
-              <Plus className="h-4 w-4" /> Create circular
+            <Button as="a" href="/brand-circulars/create" variant="primary" size="md" className="shrink-0">
+              <Plus className="h-4 w-4" /> New Opportunity
             </Button>
           ) : null}
         </div>
 
-
         {stats ? (
           <GlareStatGrid>
-            <GlareStat label="Circulars" value={stats.total} icon={BriefcaseBusiness} tint={GLARE_TINTS[0]} />
-            <GlareStat label="Open" value={stats.open} icon={Send} tint={GLARE_TINTS[1]} hint="Accepting applications" />
-            <GlareStat label="Draft" value={stats.draft} icon={CircleDot} tint={GLARE_TINTS[2]} />
-            <GlareStat label="Total budget" value={money(stats.budget, stats.currency)} icon={Wallet} tint={GLARE_TINTS[3]} />
+            <GlareStat label="Open" value={stats.open} icon={Send} hint={`${stats.total} total`} />
+            <GlareStat label="Total Budget" value={money(stats.budget, stats.currency)} icon={Wallet} />
             <GlareStat
-              label={canManage ? 'Applicants' : 'You applied'}
+              label={canManage ? 'Applicants' : 'Applied'}
               value={stats.applicantTotal}
               icon={Users}
-              tint={GLARE_TINTS[4]}
-              hint={canManage ? 'Across your circulars' : undefined}
             />
           </GlareStatGrid>
         ) : null}

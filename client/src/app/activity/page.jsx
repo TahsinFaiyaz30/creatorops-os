@@ -274,38 +274,15 @@ export default function ActivityPage() {
 
   return (
     <AppShell>
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <BackgroundBeams className="opacity-25 dark:opacity-50" />
-        <div className="absolute inset-0 bg-blueprint [mask-image:radial-gradient(ellipse_at_top,black_10%,transparent_70%)]" />
-      </div>
-
       <Page>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
-              System
-            </p>
-            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-              Activity
-            </h1>
-            <div className="max-w-3xl">
-              <TextGenerateEffect
-                words="Every workflow transition the server records, newest first — written to the audit trail before it is broadcast, so nothing here is a guess about what happened."
-                className="font-normal"
-                duration={0.5}
-              />
-            </div>
-          </div>
-
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-1">
+          <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-[26px]">
+            Activity
+          </h1>
           <div className="flex shrink-0 items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-semibold text-[var(--accent)]">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-70" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-              </span>
-              Live
-              {liveCount > 0 ? <span className="tabular-nums">· {liveCount} new</span> : null}
-            </span>
+            {liveCount > 0 ? (
+              <Badge tone="olive">{liveCount} new</Badge>
+            ) : null}
             <Button variant="secondary" size="sm" onClick={load} disabled={refreshing}>
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
               Refresh
@@ -313,14 +290,11 @@ export default function ActivityPage() {
           </div>
         </div>
 
-
         {stats ? (
           <GlareStatGrid>
-            <GlareStat label="Events"    value={stats.total}     icon={ActivityIcon} tint={GLARE_TINTS[0]} hint={`Last ${LIMIT}`} />
-            <GlareStat label="Today"     value={stats.today}     icon={Radio}        tint={GLARE_TINTS[1]} />
-            <GlareStat label="Publishes" value={stats.publishes} icon={Send}         tint={GLARE_TINTS[2]} />
-            <GlareStat label="Failures"  value={stats.failures}  icon={XCircle}      tint={GLARE_TINTS[3]} />
-            <GlareStat label="Actors"    value={stats.actors}    icon={UserIcon}     tint={GLARE_TINTS[4]} hint="Distinct people" />
+            <GlareStat label="Events" value={stats.total} icon={ActivityIcon} />
+            <GlareStat label="Today" value={stats.today} icon={Radio} />
+            <GlareStat label="Publishes" value={stats.publishes} icon={Send} />
           </GlareStatGrid>
         ) : null}
 

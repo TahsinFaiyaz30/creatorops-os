@@ -9,20 +9,51 @@ import { api } from '../../lib/api';
 import { getSocket } from '../../lib/socket';
 import { platformOptions, formatPlatform } from '../../lib/platforms';
 
-// ── colour tokens per event type ────────────────────────────────────────────
 const TYPE_STYLES = {
-  scheduled_post:       { dot: 'bg-mint',       badge: 'border-mint/30 bg-mint/10 text-mint',           label: 'Scheduled' },
-  published_post:       { dot: 'bg-emerald-400', badge: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300', label: 'Published' },
-  circular_deadline:    { dot: 'bg-amber-400',   badge: 'border-amber-400/30 bg-amber-400/10 text-amber-300',       label: 'Deadline' },
-  application_deadline: { dot: 'bg-purple-400',  badge: 'border-purple-400/30 bg-purple-400/10 text-purple-300',    label: 'Application' },
-  upcoming_event:       { dot: 'bg-slate-400',   badge: 'border-white/15 bg-white/5 text-[var(--text)]',    label: 'Event' },
-  workflow_milestone:   { dot: 'bg-slate-600',   badge: 'border-[var(--border)] bg-[var(--surface2)] text-[var(--muted)]',             label: 'Milestone' },
+  scheduled_post: {
+    dot: 'bg-[var(--accent)]',
+    badge: 'border-[var(--accent-line)] bg-[var(--accent-soft)] text-[#006b5f]',
+    label: 'Scheduled'
+  },
+  published_post: {
+    dot: 'bg-[var(--text)]',
+    badge: 'border-[var(--border-strong)] bg-[var(--surface2)] text-[var(--text)]',
+    label: 'Published'
+  },
+  circular_deadline: {
+    dot: 'bg-[var(--ochre)]',
+    badge: 'border-[var(--olive-line)] bg-[var(--olive-soft)] text-[var(--olive-fg)]',
+    label: 'Deadline'
+  },
+  deadline: {
+    dot: 'bg-[var(--ochre)]',
+    badge: 'border-[var(--olive-line)] bg-[var(--olive-soft)] text-[var(--olive-fg)]',
+    label: 'Deadline'
+  },
+  application_deadline: {
+    dot: 'bg-[var(--ochre)]',
+    badge: 'border-[var(--olive-line)] bg-[var(--olive-soft)] text-[var(--olive-fg)]',
+    label: 'Application'
+  },
+  upcoming_event: {
+    dot: 'bg-[var(--text-2)]',
+    badge: 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-2)]',
+    label: 'Event'
+  },
+  workflow_milestone: {
+    dot: 'bg-[var(--muted)]',
+    badge: 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]',
+    label: 'Milestone'
+  }
 };
 
 const getStyle = type => TYPE_STYLES[type] || TYPE_STYLES.workflow_milestone;
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
 
 const toDateKey = date => {
   const d = new Date(date);
@@ -30,7 +61,15 @@ const toDateKey = date => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-const eventTypes = ['', 'scheduled_post', 'published_post', 'circular_deadline', 'application_deadline', 'upcoming_event', 'workflow_milestone'];
+const eventTypes = [
+  '',
+  'scheduled_post',
+  'published_post',
+  'circular_deadline',
+  'application_deadline',
+  'upcoming_event',
+  'workflow_milestone'
+];
 
 export default function FloatingCalendarDrawer() {
   const [open, setOpen] = useState(false);
@@ -39,20 +78,29 @@ export default function FloatingCalendarDrawer() {
   const [message, setMessage] = useState('');
   const [selected, setSelected] = useState(null);
   const [today] = useState(() => new Date());
-  const [cursor, setCursor] = useState(() => ({ year: new Date().getFullYear(), month: new Date().getMonth() }));
+  const [cursor, setCursor] = useState(() => ({
+    year: new Date().getFullYear(),
+    month: new Date().getMonth()
+  }));
   const [direction, setDirection] = useState(0);
 
   const shouldReduceMotion = useReducedMotion();
 
   const query = useMemo(() => {
     const params = new URLSearchParams();
-    Object.entries(filters).forEach(([k, v]) => { if (v) params.set(k, v); });
+    Object.entries(filters).forEach(([k, v]) => {
+      if (v) params.set(k, v);
+    });
     return params.toString();
   }, [filters]);
 
   const load = async () => {
     const payload = await api.get(`/api/calendar/feed${query ? `?${query}` : ''}`);
-    setFeed(payload.data.feed || { events: [], recentActivity: [] });
+    const nextFeed = payload?.data?.feed || {
+      events: payload?.data?.events || [],
+      recentActivity: payload?.data?.recentActivity || []
+    };
+    setFeed(nextFeed);
   };
 
   useEffect(() => {
@@ -104,18 +152,12 @@ export default function FloatingCalendarDrawer() {
 
   const prevMonth = () => {
     setDirection(-1);
-    setCursor(c => {
-      if (c.month === 0) return { year: c.year - 1, month: 11 };
-      return { year: c.year, month: c.month - 1 };
-    });
+    setCursor(c => (c.month === 0 ? { year: c.year - 1, month: 11 } : { year: c.year, month: c.month - 1 }));
   };
 
   const nextMonth = () => {
     setDirection(1);
-    setCursor(c => {
-      if (c.month === 11) return { year: c.year + 1, month: 0 };
-      return { year: c.year, month: c.month + 1 };
-    });
+    setCursor(c => (c.month === 11 ? { year: c.year + 1, month: 0 } : { year: c.year, month: c.month + 1 }));
   };
 
   const goToday = () => {
@@ -124,45 +166,41 @@ export default function FloatingCalendarDrawer() {
     setSelected(todayKey);
   };
 
-  const cellKey = day => day
-    ? `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-    : null;
+  const cellKey = day =>
+    day
+      ? `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+      : null;
 
   const monthVariants = {
-    enter: (dir) => ({
-      x: shouldReduceMotion ? 0 : dir > 0 ? 20 : -20,
+    enter: dir => ({
+      x: shouldReduceMotion ? 0 : dir > 0 ? 16 : -16,
       opacity: 0
     }),
     center: {
       x: 0,
       opacity: 1,
-      transition: {
-        x: { type: "spring", stiffness: 300, damping: 30 },
-        opacity: { duration: 0.2 },
-        staggerChildren: shouldReduceMotion ? 0 : 0.015
-      }
+      transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] }
     },
-    exit: (dir) => ({
-      x: shouldReduceMotion ? 0 : dir < 0 ? 20 : -20,
+    exit: dir => ({
+      x: shouldReduceMotion ? 0 : dir < 0 ? 16 : -16,
       opacity: 0,
-      transition: { duration: 0.15 }
+      transition: { duration: 0.14 }
     })
-  };
-
-  const cellVariants = {
-    enter: { scale: shouldReduceMotion ? 1 : 0.9, opacity: 0 },
-    center: { scale: 1, opacity: 1, transition: { type: "spring", stiffness: 300, damping: 25 } }
   };
 
   return (
     <>
+      {/* Right-edge toggle tab — balanced with white canvas + turquoise accent */}
       <button
         type="button"
         aria-label="Open calendar"
         onClick={() => setOpen(true)}
-        className={`fixed right-0 top-1/2 z-40 -translate-y-1/2 rounded-l-lg border border-r-0 border-[var(--border)] bg-mint px-2 py-6 font-bold text-[var(--accent-fg)] shadow-soft transition-transform duration-300 ease-out hover:scale-[1.02] ${open ? 'translate-x-full' : ''}`}
+        className={`focus-ring fixed right-0 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-l-xl border border-r-0 border-[var(--border-strong)] bg-[#ffffff] px-2 py-4 text-[var(--text)] shadow-[var(--shadow)] transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--surface)] ${
+          open ? 'translate-x-full' : ''
+        }`}
       >
-        <ChevronLeft size={18} />
+        <CalendarDays size={16} className="text-[var(--accent)]" />
+        <ChevronLeft size={14} className="text-[var(--muted)]" />
       </button>
 
       <AnimatePresence>
@@ -171,57 +209,56 @@ export default function FloatingCalendarDrawer() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
+            className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[2px]"
             onClick={() => setOpen(false)}
           />
         )}
       </AnimatePresence>
 
       <aside
-        className={`fixed right-0 top-0 z-50 flex h-screen w-[420px] max-w-[96vw] flex-col border-l border-white/10 bg-[#0c1118]/95 backdrop-blur-xl shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${open ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`fixed right-0 top-0 z-50 flex h-screen w-[400px] max-w-[96vw] flex-col border-l border-[var(--border)] bg-[#ffffff] shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] ${
+          open ? 'translate-x-0' : 'translate-x-full'
+        }`}
       >
-        {/* Glassmorphic Header */}
-        <div className="relative shrink-0 flex items-center justify-between border-b border-white/10 px-5 py-4 overflow-hidden bg-gradient-to-r from-white/5 to-transparent">
-          <div className="absolute inset-0 bg-mint/5 pointer-events-none" />
-          <div className="flex items-center gap-2 relative z-10">
-            <div className="p-1.5 rounded-lg bg-mint/10 border border-mint/20">
-              <CalendarDays className="text-mint" size={18} />
-            </div>
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-mint font-semibold">Operations Feed</p>
-              <h2 className="text-lg font-bold leading-tight text-white">Calendar</h2>
-            </div>
+        {/* Header */}
+        <div className="flex shrink-0 items-center justify-between border-b border-[var(--border)] bg-[var(--surface)] px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--accent-line)] bg-[var(--accent-soft)] text-[var(--accent)]">
+              <CalendarDays size={16} />
+            </span>
+            <h2 className="text-base font-semibold tracking-tight text-[var(--text)]">Calendar</h2>
           </div>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="focus-ring relative z-10 rounded-xl border border-white/10 bg-white/5 p-2 text-[var(--muted)] hover:bg-white/10 hover:text-white transition-colors"
+            aria-label="Close calendar"
+            className="focus-ring flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[#ffffff] text-[var(--text-2)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
           >
-            <X size={16} />
+            <X size={15} />
           </button>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto custom-scrollbar">
-
-          {/* ── Month navigator ─────────────────────────────────────────── */}
-          <div className="shrink-0 border-b border-white/5 px-4 pt-4 pb-3">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          {/* Month navigator */}
+          <div className="shrink-0 border-b border-[var(--border)] px-4 pb-4 pt-4">
             <div className="flex items-center justify-between">
               <button
                 type="button"
                 onClick={prevMonth}
-                className="rounded-xl p-1.5 text-[var(--muted)] hover:bg-white/10 hover:text-white transition-colors"
+                className="focus-ring rounded-lg p-1.5 text-[var(--text-2)] transition-colors hover:bg-[var(--surface2)] hover:text-[var(--text)]"
                 aria-label="Previous month"
               >
                 <ChevronLeft size={16} />
               </button>
-              <div className="flex items-center gap-3">
-                <span className="text-[15px] font-semibold text-white tracking-wide">
-                  {MONTHS[cursor.month]} <span className="text-[var(--muted)] font-normal">{cursor.year}</span>
+              <div className="flex items-center gap-2.5">
+                <span className="text-sm font-semibold text-[var(--text)]">
+                  {MONTHS[cursor.month]}{' '}
+                  <span className="font-normal text-[var(--muted)]">{cursor.year}</span>
                 </span>
                 <button
                   type="button"
                   onClick={goToday}
-                  className="rounded-lg border border-mint/30 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-mint hover:bg-mint/10 hover:border-mint/50 transition-all active:scale-95"
+                  className="focus-ring rounded-full border border-[var(--accent-line)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[#006b5f] transition-colors hover:bg-[var(--accent)] hover:text-[#ffffff]"
                 >
                   Today
                 </button>
@@ -229,7 +266,7 @@ export default function FloatingCalendarDrawer() {
               <button
                 type="button"
                 onClick={nextMonth}
-                className="rounded-xl p-1.5 text-[var(--muted)] hover:bg-white/10 hover:text-white transition-colors"
+                className="focus-ring rounded-lg p-1.5 text-[var(--text-2)] transition-colors hover:bg-[var(--surface2)] hover:text-[var(--text)]"
                 aria-label="Next month"
               >
                 <ChevronRight size={16} />
@@ -239,12 +276,17 @@ export default function FloatingCalendarDrawer() {
             {/* Day-of-week header */}
             <div className="mt-4 grid grid-cols-7 text-center">
               {DAYS.map(d => (
-                <div key={d} className="py-1 text-[10px] font-bold uppercase tracking-widest text-[var(--muted)]">{d}</div>
+                <div
+                  key={d}
+                  className="py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted)]"
+                >
+                  {d}
+                </div>
               ))}
             </div>
 
             {/* Calendar grid */}
-            <div className="relative mt-2 overflow-hidden pb-1">
+            <div className="relative mt-1 overflow-hidden">
               <AnimatePresence mode="popLayout" custom={direction} initial={false}>
                 <motion.div
                   key={`${cursor.year}-${cursor.month}`}
@@ -257,237 +299,197 @@ export default function FloatingCalendarDrawer() {
                 >
                   {calendarCells.map((day, idx) => {
                     const key = cellKey(day);
-                    const evs = key ? (eventsByDay[key] || []) : [];
+                    const evs = key ? eventsByDay[key] || [] : [];
                     const isToday = key === todayKey;
                     const isSel = key === selected;
-                    const dotTypes = [...new Set(evs.map(e => e.eventType))].slice(0, 3);
+                    const dotTypes = [...new Set(evs.map(e => e.eventType || e.type))].slice(0, 3);
 
                     return (
-                      <motion.button
+                      <button
                         key={`cell-${idx}`}
-                        variants={cellVariants}
-                        whileHover={day ? { scale: 1.1, backgroundColor: 'rgba(255,255,255,0.1)' } : {}}
-                        whileTap={day ? { scale: 0.95 } : {}}
+                        type="button"
                         disabled={!day}
                         onClick={() => day && setSelected(key === selected ? null : key)}
-                        className={`relative flex flex-col items-center rounded-2xl py-1.5 mx-0.5 transition-colors
-                          ${!day ? 'pointer-events-none' : ''}
-                          ${isSel ? 'bg-mint/20' : ''}
-                        `}
+                        className={`focus-ring relative mx-0.5 flex flex-col items-center rounded-xl py-2 transition-colors ${
+                          !day ? 'pointer-events-none' : 'hover:bg-[var(--surface2)]'
+                        } ${isSel ? 'bg-[var(--accent-soft)]' : ''} ${
+                          isToday && !isSel ? 'ring-1 ring-inset ring-[var(--accent)]' : ''
+                        }`}
                       >
-                        {/* Glowing ring for today */}
-                        {isToday && (
-                          <motion.div
-                            className={`absolute inset-0 rounded-2xl border ${isSel ? 'border-mint' : 'border-mint/50'}`}
-                            animate={!shouldReduceMotion ? {
-                              boxShadow: isSel ? '0 0 12px 2px rgba(0,255,170,0.4)' : ['0 0 0px 0px rgba(0,255,170,0)', '0 0 8px 1px rgba(0,255,170,0.3)', '0 0 0px 0px rgba(0,255,170,0)']
-                            } : {}}
-                            transition={!isSel && !shouldReduceMotion ? { repeat: Infinity, duration: 2.5, ease: "easeInOut" } : {}}
-                          />
-                        )}
-                        <span className={`relative z-10 text-[13px] font-medium leading-none mt-0.5
-                          ${isToday ? 'text-mint font-bold' : 'text-white/80'}
-                          ${isSel && !isToday ? 'font-bold text-white' : ''}
-                        `}>
+                        <span
+                          className={`text-xs leading-none ${
+                            isToday
+                              ? 'font-bold text-[var(--accent)]'
+                              : isSel
+                                ? 'font-bold text-[var(--text)]'
+                                : 'font-medium text-[var(--text)]'
+                          }`}
+                        >
                           {day || ''}
                         </span>
-                        
-                        {/* Event dots */}
+
                         {dotTypes.length > 0 && (
-                          <div className="mt-1 flex gap-[3px] relative z-10 h-1.5 items-center">
-                            {dotTypes.map((type, i) => (
-                              <motion.span 
-                                key={type} 
-                                initial={!shouldReduceMotion ? { scale: 0 } : false}
-                                animate={!shouldReduceMotion ? { scale: 1 } : false}
-                                transition={{ delay: i * 0.1, type: "spring" }}
-                                className={`h-1.5 w-1.5 rounded-full shadow-sm ${getStyle(type).dot}`} 
-                                style={{ boxShadow: `0 0 6px ${getStyle(type).dot.replace('bg-', 'var(--')})` }}
+                          <div className="mt-1.5 flex h-1.5 items-center gap-0.5">
+                            {dotTypes.map(type => (
+                              <span
+                                key={type}
+                                className={`h-1.5 w-1.5 rounded-full ${getStyle(type).dot}`}
                               />
                             ))}
-                            {evs.length > 3 && (
-                              <span className="h-1 w-1 rounded-full bg-slate-500 opacity-60" />
-                            )}
                           </div>
                         )}
-                      </motion.button>
+                      </button>
                     );
                   })}
                 </motion.div>
               </AnimatePresence>
             </div>
 
-            {/* Legend */}
-            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-white/5 pt-3">
-              {Object.entries(TYPE_STYLES).map(([type, s]) => (
-                <motion.div 
-                  key={type} 
-                  whileHover={{ scale: 1.05 }}
-                  className="flex items-center gap-1.5 cursor-default"
-                >
-                  <span className={`h-2 w-2 rounded-full ${s.dot} shadow-sm`} />
-                  <span className="text-[10px] font-medium text-[var(--muted)]">{s.label}</span>
-                </motion.div>
+            {/* Compact legend */}
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-[var(--border)] pt-3">
+              {[
+                { label: 'Scheduled', dot: 'bg-[var(--accent)]' },
+                { label: 'Published', dot: 'bg-[var(--text)]' },
+                { label: 'Deadline', dot: 'bg-[var(--ochre)]' }
+              ].map(item => (
+                <div key={item.label} className="flex items-center gap-1.5">
+                  <span className={`h-2 w-2 rounded-full ${item.dot}`} />
+                  <span className="text-[11px] font-medium text-[var(--text-2)]">{item.label}</span>
+                </div>
               ))}
             </div>
           </div>
 
-          {/* ── Filters ─────────────────────────────────────────────────── */}
-          <div className="shrink-0 border-b border-white/5 px-4 py-4 bg-white/[0.02]">
-            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[var(--muted)] mb-3">
-              <Filter size={12} className="text-mint/70" /> Filters
+          {/* Filters */}
+          <div className="shrink-0 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-3.5">
+            <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-2)]">
+              <Filter size={12} className="text-[var(--accent)]" />
+              Filter
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="relative group">
-                <select
-                  value={filters.platform}
-                  onChange={e => setFilters({ ...filters, platform: e.target.value })}
-                  className="w-full appearance-none rounded-xl border border-white/10 bg-[var(--surface2)] px-3 py-2 text-xs font-medium text-white shadow-sm focus:border-mint/50 focus:outline-none focus:ring-1 focus:ring-mint/50 transition-all hover:border-white/20"
-                >
-                  <option value="">All platforms</option>
-                  {platformOptions.map(p => <option key={p} value={p}>{formatPlatform(p)}</option>)}
-                </select>
-                <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none opacity-50 group-hover:opacity-100 transition-opacity">
-                  <ChevronRight size={14} className="rotate-90" />
-                </div>
-              </div>
-              <div className="relative group">
-                <select
-                  value={filters.eventType}
-                  onChange={e => setFilters({ ...filters, eventType: e.target.value })}
-                  className="w-full appearance-none rounded-xl border border-white/10 bg-[var(--surface2)] px-3 py-2 text-xs font-medium text-white shadow-sm focus:border-mint/50 focus:outline-none focus:ring-1 focus:ring-mint/50 transition-all hover:border-white/20"
-                >
-                  {eventTypes.map(t => (
-                    <option key={t || 'all'} value={t}>{t ? getStyle(t).label : 'All types'}</option>
-                  ))}
-                </select>
-                <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none opacity-50 group-hover:opacity-100 transition-opacity">
-                  <ChevronRight size={14} className="rotate-90" />
-                </div>
-              </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <select
+                value={filters.platform}
+                onChange={e => setFilters({ ...filters, platform: e.target.value })}
+                className="focus-ring w-full rounded-lg border border-[var(--border-strong)] bg-[#ffffff] px-2.5 py-1.5 text-xs font-medium text-[var(--text)]"
+              >
+                <option value="">All platforms</option>
+                {platformOptions.map(p => (
+                  <option key={p} value={p}>{formatPlatform(p)}</option>
+                ))}
+              </select>
+              <select
+                value={filters.eventType}
+                onChange={e => setFilters({ ...filters, eventType: e.target.value })}
+                className="focus-ring w-full rounded-lg border border-[var(--border-strong)] bg-[#ffffff] px-2.5 py-1.5 text-xs font-medium text-[var(--text)]"
+              >
+                {eventTypes.map(t => (
+                  <option key={t || 'all'} value={t}>
+                    {t ? getStyle(t).label : 'All types'}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
           {message && (
-            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mx-4 mt-4 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-xs text-red-200">
+            <div className="mx-4 mt-3 rounded-lg border border-danger/30 bg-danger/10 p-2.5 text-xs text-danger">
               {message}
-            </motion.div>
+            </div>
           )}
 
-          {/* ── Selected day events ─────────────────────────────────────── */}
+          {/* Selected day events */}
           <AnimatePresence>
             {selected && (
-              <motion.div 
+              <motion.div
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
-                className="overflow-hidden"
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden border-b border-[var(--border)] bg-[var(--accent-soft)]"
               >
-                <div className="shrink-0 border-b border-white/5 px-4 py-4 bg-mint/[0.03]">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Clock size={14} className="text-mint" />
-                    <span className="text-[13px] font-bold text-white tracking-wide">
-                      {new Date(selected + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
+                <div className="px-4 py-3.5">
+                  <div className="mb-2.5 flex items-center gap-1.5">
+                    <Clock size={13} className="text-[var(--accent)]" />
+                    <span className="text-xs font-semibold text-[var(--text)]">
+                      {new Date(`${selected}T00:00:00`).toLocaleDateString(undefined, {
+                        weekday: 'long',
+                        month: 'long',
+                        day: 'numeric'
+                      })}
                     </span>
                   </div>
                   {dayEvents.length === 0 ? (
-                    <p className="text-xs text-[var(--muted)] italic">No events scheduled.</p>
+                    <p className="text-xs text-[var(--muted)]">No events scheduled.</p>
                   ) : (
-                    <motion.div 
-                      className="space-y-2.5"
-                      initial="hidden"
-                      animate="visible"
-                      variants={{
-                        visible: { transition: { staggerChildren: 0.05 } }
-                      }}
-                    >
+                    <div className="space-y-2">
                       {dayEvents.map((ev, i) => (
-                        <EventCard key={`day-${ev.id || i}`} event={ev} index={i} />
+                        <EventRow key={`day-${ev.id || ev._id || i}`} event={ev} />
                       ))}
-                    </motion.div>
+                    </div>
                   )}
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* ── Full feed list ───────────────────────────────────────────── */}
-          <div className="flex-1 px-4 py-5 space-y-6">
+          {/* Upcoming list */}
+          <div className="flex-1 space-y-5 px-4 py-4">
             <div>
-              <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-[var(--muted)]">
-                Upcoming &amp; Scheduled
-              </p>
-              {feed.events?.length === 0 && (
-                <p className="text-xs text-[var(--muted)]">No calendar items match these filters.</p>
+              <p className="mb-2.5 text-xs font-semibold text-[var(--text-2)]">Upcoming</p>
+              {feed.events?.length === 0 ? (
+                <p className="text-xs text-[var(--muted)]">No items match these filters.</p>
+              ) : (
+                <div className="space-y-2">
+                  {feed.events?.map((ev, i) => (
+                    <EventRow key={ev.id || ev._id || i} event={ev} />
+                  ))}
+                </div>
               )}
-              <motion.div 
-                className="space-y-2.5"
-                initial="hidden"
-                animate="visible"
-                variants={{ visible: { transition: { staggerChildren: 0.05 } } }}
-              >
-                {feed.events?.map((ev, i) => <EventCard key={ev.id} event={ev} index={i} />)}
-              </motion.div>
             </div>
 
             {feed.recentActivity?.length > 0 && (
               <div>
-                <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-[var(--muted)]">Recent Activity</p>
-                <motion.div 
-                  className="space-y-2.5"
-                  initial="hidden"
-                  animate="visible"
-                  variants={{ visible: { transition: { staggerChildren: 0.05 } } }}
-                >
-                  {feed.recentActivity.slice(0, 6).map((ev, i) => <EventCard key={`recent-${ev.id}`} event={ev} index={i} />)}
-                </motion.div>
+                <p className="mb-2.5 text-xs font-semibold text-[var(--text-2)]">Recent Activity</p>
+                <div className="space-y-2">
+                  {feed.recentActivity.slice(0, 6).map((ev, i) => (
+                    <EventRow key={`recent-${ev.id || ev._id || i}`} event={ev} />
+                  ))}
+                </div>
               </div>
             )}
           </div>
-
         </div>
       </aside>
     </>
   );
 }
 
-// ── Compact event card ────────────────────────────────────────────────────────
-function EventCard({ event, index = 0 }) {
-  const shouldReduceMotion = useReducedMotion();
-  const s = getStyle(event.eventType);
-  
-  const variants = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 10 },
-    visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 400, damping: 30 } }
-  };
+function EventRow({ event }) {
+  const s = getStyle(event.eventType || event.type);
 
   return (
-    <motion.article 
-      variants={variants}
-      whileHover={!shouldReduceMotion ? { y: -2, scale: 1.01 } : {}}
-      className={`rounded-2xl border p-3.5 text-xs shadow-sm transition-shadow hover:shadow-md backdrop-blur-md ${s.badge}`}
-    >
+    <article className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-xs transition-colors hover:border-[var(--border-strong)]">
       <div className="flex items-start justify-between gap-2">
-        <span className="font-bold text-white/95 leading-tight">{event.title}</span>
+        <span className="font-semibold leading-snug text-[var(--text)]">{event.title}</span>
         {event.date && (
-          <span className="shrink-0 text-[10px] font-medium opacity-75 bg-black/10 px-1.5 py-0.5 rounded-md">
+          <span className="shrink-0 text-[11px] font-medium text-[var(--muted)]">
             {new Date(event.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
           </span>
         )}
       </div>
       {event.description && event.description !== event.eventType && (
-        <p className="mt-1.5 opacity-80 leading-snug line-clamp-2">{event.description}</p>
+        <p className="mt-1 line-clamp-2 text-[var(--text-2)]">{event.description}</p>
       )}
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${s.badge}`}>
+          {s.label}
+        </span>
         {event.platform && (
-          <span className="rounded-full bg-black/20 border border-white/5 px-2.5 py-0.5 font-medium">{formatPlatform(event.platform)}</span>
+          <span className="rounded-full border border-[var(--border)] bg-[#ffffff] px-2 py-0.5 text-[10px] font-medium text-[var(--text-2)]">
+            {formatPlatform(event.platform)}
+          </span>
         )}
-        {event.status && (
-          <span className="rounded-full bg-black/20 border border-white/5 px-2.5 py-0.5 font-medium">{event.status}</span>
-        )}
-        <span className="rounded-full bg-white/10 border border-white/10 px-2.5 py-0.5 font-medium shadow-sm">{s.label}</span>
       </div>
-    </motion.article>
+    </article>
   );
 }
